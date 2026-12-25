@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Scientific Tools</title>
+<style>
+:root{--bg:#0b1426;--panel:#111f38;--panel2:#172b4d;--nav:#173d70;--blue:#4b9bff;--cyan:#69d5ff;--text:#edf5ff;--muted:#9bb0cb;--line:rgba(160,195,235,.14);--shadow:0 18px 50px rgba(0,0,0,.24)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 18% 0%,#183b69 0%,transparent 38%),linear-gradient(145deg,#0b1426,#101f39 60%,#0a172b);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{height:76px;background:rgba(25,69,121,.92);border-bottom:1px solid rgba(170,210,255,.2);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,5vw,70px);position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:850;letter-spacing:2px;cursor:pointer}
+.brandmark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#70d8ff,#347df5);display:grid;place-items:center;color:#07182c;font-weight:900;box-shadow:0 0 25px #4b9bff66}
+nav{display:flex;align-items:center;gap:10px}
+.navbtn,.tools-toggle{border:0;color:#eaf4ff;background:transparent;padding:10px 14px;border-radius:10px;font-weight:650;cursor:pointer;font-size:14px}
+.navbtn:hover,.tools-toggle:hover{background:#ffffff16}
+.lang-switch{display:flex;align-items:center;background:#0b192e88;border:1px solid rgba(170,210,255,.22);border-radius:10px;padding:3px;gap:2px}
+.lang-btn{border:0;background:transparent;color:#9bb0cb;font-size:12px;font-weight:800;padding:6px 10px;border-radius:7px;cursor:pointer;letter-spacing:.5px;transition:all .15s ease}
+.lang-btn.active{background:linear-gradient(135deg,#398cff,#2467dc);color:#fff;box-shadow:0 2px 10px #2467dc66}
+.lang-btn:not(.active):hover{color:#fff;background:#ffffff12}
+.tools-wrap{position:relative}
+.tools-toggle{background:#ffffff18;border:1px solid #ffffff20;display:flex;gap:8px;align-items:center}
+.chev{font-size:11px;opacity:.8}
+.dropdown{display:none;position:absolute;right:0;top:49px;width:275px;padding:8px;background:#10213b;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);z-index:30}
+.dropdown.open{display:block}
+.drop-item{width:100%;display:flex;gap:12px;align-items:center;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.drop-item:hover{background:#ffffff12}
+.drop-icon{width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;border-radius:9px;background:#244b7b;color:#8fd7ff;font-size:17px}
+.drop-item small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+main{max-width:1180px;margin:0 auto;padding:44px 20px 80px}
+.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.hero{margin:4px 0 34px}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.08;margin:12px 0;font-weight:850;letter-spacing:-1.8px}
+.hero p{color:var(--muted);font-size:16px;max-width:660px;margin:0}
+.content{background:linear-gradient(160deg,rgba(23,43,77,.92),rgba(15,29,52,.96));border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3.5vw,32px);box-shadow:var(--shadow);min-height:390px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.page-head h2{margin:0 0 5px;font-size:25px}
+.page-head p{margin:0;color:var(--muted)}
+.pill{font-size:11px;color:#a9dcff;background:#2d659b44;border:1px solid #5aaeff33;padding:6px 11px;border-radius:30px;white-space:nowrap;font-weight:700;letter-spacing:.6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:12.5px;color:#c4d6eb;font-weight:650}
+input,select{width:100%;background:#0b192e;border:1px solid #345477;color:var(--text);border-radius:11px;padding:11px 13px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4b9bff22}
+.btn{border:0;border-radius:11px;background:linear-gradient(135deg,#398cff,#2467dc);color:white;padding:12px 18px;font:inherit;font-weight:750;cursor:pointer;box-shadow:0 8px 20px #2467dc33;transition:all .15s ease}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn.ghost{background:#0d1b30;border:1px solid #345477;box-shadow:none;padding:8px 14px;font-size:13px;color:var(--text)}
+.btn.ghost:hover{background:#162d4f;border-color:#4b9bff}
+.btn.ghost.active{background:#1e4d82;border-color:#69d5ff;color:#fff}
+.result{margin-top:20px;padding:18px 20px;border:1px solid #4b9bff36;border-radius:15px;background:linear-gradient(120deg,#1d477533,#122b4d99)}
+.result-label{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--cyan);font-weight:800}
+.result-main{font-size:clamp(22px,3vw,32px);font-weight:800;overflow-wrap:anywhere;margin:5px 0}
+.muted{color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin-top:12px}
+.full{grid-column:1/-1}
+.planet-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.planet-card{background:#0e1e35;border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;text-align:left;color:var(--text);transition:all .15s ease}
+.planet-card:hover,.planet-card.active{border-color:#5aaeff;background:#17345a;transform:translateY(-1px)}
+.planet-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;margin-bottom:12px;box-shadow:inset -6px -4px 10px #0007;font-size:14px;color:#07182c;font-weight:900}
+.planet-card strong{display:block;font-size:15px}
+.planet-card small{color:var(--muted);font-size:12.5px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.stat{background:#0c1a30;border:1px solid var(--line);border-radius:13px;padding:15px}
+.stat small{color:var(--muted);display:block;font-size:12px}
+.stat strong{font-size:18px;display:block;margin-top:5px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab{border:1px solid var(--line);background:#0d1b30;color:var(--muted);border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:600}
+.tab.active{background:#285b91;color:white;border-color:#4b9bff}
+.notice{font-size:12px;color:#a9bfd8;background:#10233d;border-left:3px solid #4b9bff;padding:11px 13px;border-radius:0 9px 9px 0;margin-top:18px}
+.swaprow{display:flex;justify-content:center;margin-top:16px}
+.weight{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.weight h3{margin:0 0 14px;font-size:18px}
+.map-box{margin-top:22px;background:#081426;border:1px solid var(--line);border-radius:15px;padding:12px}
+.map-box svg{display:block;width:100%;max-width:560px;margin:0 auto}
+.map-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.map-bar span{color:var(--muted);font-size:13px}
+
+/* Travel Time Section */
+.travel-section{margin-top:20px}
+.travel-title{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--cyan);margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.travel-title small{font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:500}
+.travel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.travel-card{background:#0b182d;border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:6px;transition:border-color .2s}
+.travel-card:hover{border-color:#4b9bff66}
+.travel-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#d6e6fa}
+.travel-icon{font-size:18px;width:30px;height:30px;border-radius:8px;background:#163156;display:grid;place-items:center}
+.travel-val{font-size:18px;font-weight:800;color:#fff;line-height:1.25}
+.travel-speed{font-size:11.5px;color:var(--muted)}
+
+/* Night Sky Map */
+.sky-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.sky-canvas-wrap{position:relative;background:#040814;border:1px solid rgba(105,213,255,.22);border-radius:18px;overflow:hidden;box-shadow:0 20px 55px rgba(0,0,0,.45),inset 0 0 60px rgba(30,65,130,.15)}
+.sky-canvas-wrap.night-vision{filter:sepia(1) hue-rotate(-52deg) saturate(4.2) brightness(.78) contrast(1.12)}
+#skyCanvas{display:block;width:100%;height:auto;aspect-ratio:1/1;cursor:grab;touch-action:none}
+#skyCanvas:active{cursor:grabbing}
+.sky-overlay-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:8px;flex-wrap:wrap}
+.sky-badge{pointer-events:auto;background:rgba(9,19,38,.78);backdrop-filter:blur(10px);border:1px solid rgba(160,195,235,.22);border-radius:10px;padding:6px 11px;font-size:12px;color:#dceaff;display:flex;align-items:center;gap:8px}
+.sky-zoom-bar{pointer-events:auto;display:flex;gap:5px}
+.sky-zoom-btn{width:30px;height:30px;border-radius:8px;border:1px solid rgba(160,195,235,.25);background:rgba(9,19,38,.82);color:#edf5ff;font-size:15px;font-weight:700;cursor:pointer;display:grid;place-items:center}
+.sky-zoom-btn:hover{background:#1b3e6e;border-color:#69d5ff}
+.sky-tooltip{position:absolute;pointer-events:none;display:none;background:rgba(8,17,34,.92);border:1px solid #4b9bff88;border-radius:10px;padding:8px 11px;font-size:12px;color:#edf5ff;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:10;max-width:220px}
+.sky-tooltip strong{display:block;color:#8ad8ff;font-size:13px}
+.sky-tooltip small{color:#a8bfd9;display:block}
+.sky-sidebar{display:flex;flex-direction:column;gap:14px}
+.sky-panel{background:#0c1a30;border:1px solid var(--line);border-radius:15px;padding:14px}
+.sky-panel h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:1.1px;color:var(--cyan)}
+.sky-toggles{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sky-toggle{display:flex;align-items:center;gap:7px;font-size:12px;color:#cfe0f5;background:#0a1526;border:1px solid rgba(160,195,235,.14);border-radius:9px;padding:7px 9px;cursor:pointer;user-select:none;transition:all .15s}
+.sky-toggle:hover{border-color:#4b9bff66}
+.sky-toggle.on{background:#16345a;border-color:#4b9bff;color:#fff}
+.sky-toggle input{display:none}
+.dot-ind{width:8px;height:8px;border-radius:50%;background:#3a506e;flex-shrink:0}
+.sky-toggle.on .dot-ind{background:#69d5ff;box-shadow:0 0 8px #69d5ff}
+.sky-controls-bar{margin-top:16px;background:#0c1a30;border:1px solid var(--line);border-radius:15px;padding:14px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.sky-slider-row{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--line)}
+.sky-slider-row input[type=range]{flex:1;min-width:160px;padding:0;background:transparent;border:none;accent-color:#4b9bff}
+.sky-search-wrap{position:relative}
+.sky-search-results{position:absolute;top:100%;left:0;right:0;margin-top:4px;background:#0e1f3a;border:1px solid var(--line);border-radius:11px;max-height:190px;overflow-y:auto;z-index:25;box-shadow:var(--shadow);display:none}
+.sky-search-results.open{display:block}
+.sky-search-item{padding:8px 12px;font-size:12.5px;cursor:pointer;border-bottom:1px solid rgba(160,195,235,.07);display:flex;justify-content:space-between;align-items:center}
+.sky-search-item:hover{background:#193a66}
+.sky-search-item small{color:var(--muted);font-size:11px}
+.sky-inspect{font-size:13px}
+.sky-inspect .insp-name{font-size:17px;font-weight:800;color:#fff;margin-bottom:2px}
+.sky-inspect .insp-sub{font-size:12px;color:#82c9ff;margin-bottom:10px}
+.sky-inspect-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.insp-kv{background:#091426;border:1px solid rgba(160,195,235,.1);border-radius:8px;padding:7px 9px}
+.insp-kv small{display:block;color:var(--muted);font-size:10.5px}
+.insp-kv strong{font-size:12.5px;color:#edf5ff}
+.vis-pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;margin-top:8px}
+.vis-up{background:#194e3f;color:#6ff0bd;border:1px solid #2d9e77}
+.vis-down{background:#4a1f2c;color:#ff99b0;border:1px solid #963851}
+.sky-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted);margin-top:10px}
+.sky-legend span{display:flex;align-items:center;gap:5px}
+
+footer{text-align:center;color:#7188a6;font-size:12px;padding:0 20px 30px}
+@media(max-width:960px){
+  .sky-layout{grid-template-columns:1fr}
+  .sky-controls-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .travel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  header{padding:0 12px;height:68px}
+  .brand{font-size:18px;gap:8px}
+  .brandmark{width:30px;height:30px;font-size:14px}
+  .navbtn{display:none}
+  .tools-toggle{padding:8px 11px;font-size:13px}
+  main{padding:26px 12px 60px}
+  .grid,.home-grid,.travel-grid{grid-template-columns:1fr}
+  .planet-grid{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:1fr 1fr}
+  .sky-controls-bar{grid-template-columns:1fr}
+  .content{padding:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" onclick="showHome()"><span class="brandmark">N</span>NEXUS</div>
+  <nav>
+    <button class="navbtn" id="navHome" onclick="showHome()">Home</button>
+    <div class="lang-switch" role="group" aria-label="Language switcher">
+      <button class="lang-btn active" id="langPL" onclick="setLang('pl')">PL</button>
+      <button class="lang-btn" id="langEN" onclick="setLang('en')">EU</button>
+    </div>
+    <div class="tools-wrap">
+      <button class="tools-toggle" id="toolsToggle" onclick="toggleMenu()">☷ &nbsp; <span id="toolsLabel">Narzędzia</span> <span class="chev">▼</span></button>
+      <div class="dropdown" id="dropdown">
+        <button class="drop-item" onclick="openTool('numbers')"><span class="drop-icon">𝑥ⁿ</span><span><strong id="mNumT">Kalkulator liczb</strong><small id="mNumD">Potęgi i wielkie liczby</small></span></button>
+        <button class="drop-item" onclick="openTool('units')"><span class="drop-icon">⇄</span><span><strong id="mUniT">Przelicznik jednostek</strong><small id="mUniD">Jednostki, temperatura, prędkość</small></span></button>
+        <button class="drop-item" onclick="openTool('planets')"><span class="drop-icon">◉</span><span><strong id="mPlaT">Baza planet</strong><small id="mPlaD">Dane planet Układu Słonecznego</small></span></button>
+        <button class="drop-item" onclick="openTool('distance')"><span class="drop-icon">◎</span><span><strong id="mDisT">Odległość i czas lotu</strong><small id="mDisD">Odległość i czas podróży planet</small></span></button>
+        <button class="drop-item" onclick="openTool('sky')"><span class="drop-icon">✦</span><span><strong id="mSkyT">Mapa nocnego nieba</strong><small id="mSkyD">Gwiazdozbiory, planety i Messier</small></span></button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="heroEyebrow">NAUKA • KOSMOS • MATEMATYKA</div>
+    <h1 id="heroTitle">Odkrywaj liczby.<br><span style="color:#69bfff">Zrozum wszechświat.</span></h1>
+    <p id="heroDesc">Twoje centrum obliczeń, konwersji jednostek, odkrywania Układu Słonecznego i obserwacji nocnego nieba.</p>
+  </section>
+  <section class="content" id="view"></section>
+</main>
+<footer id="footerTxt">NEXUS • SCIENTIFIC TOOLS · Wersja interaktywna</footer>
+
+<script>
+// ===================== STATE & HELPERS =====================
+const $ = id => document.getElementById(id);
+let currentLang = 'pl';
+let currentTool = 'home';
+
+const locale = () => currentLang === 'pl' ? 'pl-PL' : 'en-GB';
+const fmt = (x, o) => Number(x).toLocaleString(locale(), o);
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang === 'pl' ? 'pl' : 'en';
+  $('langPL').classList.toggle('active', lang === 'pl');
+  $('langEN').classList.toggle('active', lang === 'en');
+  updateChromeText();
+  if (currentTool === 'home') renderHome();
+  else openTool(currentTool);
+}
+
+function toggleMenu() { $('dropdown').classList.toggle('open'); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('.tools-wrap')) $('dropdown').classList.remove('open');
+  if (!e.target.closest('.sky-search-wrap')) {
+    const sr = $('skySearchResults');
+    if (sr) sr.classList.remove('open');
+  }
+});
+
+// ===================== I18N DICTIONARY =====================
+const T = {
+  pl: {
+    navHome: 'Start',
+    toolsLabel: 'Narzędzia',
+    heroEyebrow: 'NAUKA • KOSMOS • MATEMATYKA',
+    heroTitle: 'Odkrywaj liczby.<br><span style="color:#69bfff">Zrozum wszechświat.</span>',
+    heroDesc: 'Twoje centrum obliczeń, konwersji jednostek, odkrywania Układu Słonecznego i obserwacji nocnego nieba. Wybierz narzędzie z menu <b>Narzędzia</b>.',
+    footer: 'NEXUS • SCIENTIFIC TOOLS · Wersja interaktywna',
+    homeWelcome: 'Witaj w NEXUS',
+    homeSub: 'Wybierz jedno z pięciu narzędzi naukowych.',
+    homePill: '5 NARZĘDZI DOSTĘPNYCH',
+    mNumT: 'Kalkulator liczb', mNumD: 'Potęgi i wielkie liczby',
+    mUniT: 'Przelicznik jednostek', mUniD: 'Długość, masa, temp., prędkość',
+    mPlaT: 'Baza planet', mPlaD: 'Dane planet Układu Słonecznego',
+    mDisT: 'Odległość i czas lotu', mDisD: 'Orbity, dystans i czas podróży',
+    mSkyT: 'Mapa nocnego nieba', mSkyD: 'Gwiazdozbiory, planety i Messier',
+    // Numbers
+    numSub: 'Potęguj liczby i sprawdzaj nazwy ogromnych wartości.',
+    numBase: 'Podstawa', numExp: 'Wykładnik', numBtn: 'Oblicz potęgę →',
+    numRes: 'Wynik', numCalcVal: 'Wartość obliczona',
+    numErr: 'Podaj poprawną podstawę i całkowity wykładnik od 0 do 10 000.',
+    numZero: '0⁰ jest działaniem nieokreślonym w tym kalkulatorze.',
+    numNoName: 'brak nazwy w kalkulatorze',
+    numOrder: 'Rząd wielkości: ',
+    numHint: 'Nazwy są podawane według polskiej skali długiej. Dla potęg 10 kalkulator rozpoznaje nazwy do 10^122.',
+    // Units
+    uniSub: 'Przeliczaj długość, masę, temperaturę i prędkość.',
+    uniVal: 'Wartość', uniCat: 'Kategoria', uniFrom: 'Z jednostki', uniTo: 'Na jednostkę',
+    uniSwap: '⇅ Zamień jednostki', uniRes: 'Wynik konwersji',
+    uniEmpty: 'Wpisz wartość do przeliczenia.',
+    uniAbsZero: 'Ta temperatura jest poniżej zera absolutnego (−273,15 °C).',
+    // Planets
+    plaSub: 'Wybierz planetę, aby zobaczyć jej najważniejsze parametry.',
+    plaDistSun: 'mln km od Słońca',
+    plaDiam: 'Średnica', plaMass: 'Masa', plaAvgSun: 'Śr. odległość od Słońca',
+    plaYear: 'Rok (okres orbitalny)', plaRot: 'Obrót wokół osi', plaTemp: 'Śr. temperatura',
+    plaDays: 'dni', plaDay1: '1 dzień ziemski', plaDayN: 'dnia ziemskiego', plaDaysN: 'dni ziemskich',
+    plaHint: 'Wartości są zaokrąglone; temperatura i czas obrotu zależą od przyjętej definicji pomiaru.',
+    wTitle: 'Twoja waga na innych planetach', wLabel: 'Twoja waga na Ziemi (kg)',
+    wResLabel: 'Planeta', wGrav: 'Grawitacja', wEarth: 'Ziemia',
+    wErr: 'Wpisz wagę większą od zera.',
+    wHint: 'Twoja masa się nie zmienia. Wynik to wskazanie wagi przy grawitacji danej planety (dla gazowych olbrzymów na poziomie 1 bara).',
+    // Distance & Travel Time
+    disSub: 'Porównaj dwie planety, zobacz ich odległość i szacunkowy czas podróży.',
+    disP1: 'Pierwsza planeta', disP2: 'Druga planeta',
+    disRes: 'Szacunkowa odległość', disLightMin: 'minut świetlnych',
+    disSame: 'Wybierz dwie różne planety.',
+    disDate: 'Data na mapie', disPlay: '▶ Odtwórz', disPause: '❚❚ Pauza', disToday: 'Dziś',
+    disNotice: 'Model poglądowy: zakłada kołowe orbity w jednej płaszczyźnie i liczy pozycje od epoki J2000. Animacja: 1 sekunda ≈ 20 dni.',
+    trTitle: 'Czas podróży (w linii prostej)',
+    trSub: 'Czysto poglądowo — bez uwzględnienia orbit i manewrów transferowych',
+    trCar: 'Samochód', trPlane: 'Samolot pasażerski', trProbe: 'Sonda (New Horizons)', trLight: 'Prędkość światła',
+    trSpeedUnit: 'km/h', trSpeedLight: '299 792 km/s',
+    // Night Sky Map
+    skySub: 'Interaktywna stereograficzna mapa nieba liczona w czasie rzeczywistym (J2000 → LST → Alt/Az).',
+    skyPill: 'PLANETARIUM • LIVE',
+    skySearch: 'Szukaj gwiazdy, gwiazdozbioru, planety lub M-obiektu...',
+    skyLocation: 'Lokalizacja', skyLat: 'Szerokość (°N/−S)', skyLon: 'Długość (°E/−W)',
+    skyDateTime: 'Data i czas (lokalny)', skyNow: 'Teraz',
+    skyTimeShift: 'Przesunięcie czasu',
+    skyLayers: 'Warstwy mapy',
+    lConst: 'Linie gwiazdozb.', lConstN: 'Nazwy gwiazdozb.', lStarN: 'Nazwy gwiazd',
+    lMessier: 'Obiekty Messiera', lPlanets: 'Planety i Księżyc', lGrid: 'Siatka Alt/Az',
+    lEcliptic: 'Ekliptyka', lMilky: 'Droga Mleczna', lNight: 'Tryb nocny (red)',
+    skyInspect: 'Inspektor obiektu',
+    skyInspectEmpty: 'Najedź lub kliknij dowolną gwiazdę, planetę, obiekt Messiera albo gwiazdozbiór na mapie nieba.',
+    skyReset: 'Reset widoku',
+    skyTypeStar: 'Gwiazda', skyTypePlanet: 'Planeta', skyTypeSun: 'Słońce', skyTypeMoon: 'Księżyc',
+    skyTypeGalaxy: 'Galaktyka', skyTypeNebula: 'Mgławica', skyTypeCluster: 'Gromada', skyTypeConst: 'Gwiazdozbiór',
+    skyMag: 'Jasność (mag)', skyAlt: 'Wysokość (Alt)', skyAz: 'Azymut (Az)',
+    skyRA: 'Rektascensja (RA)', skyDec: 'Deklinacja (Dec)', skyDist: 'Odległość',
+    skySpec: 'Typ widmowy', skyPhase: 'Faza Księżyca',
+    skyAbove: 'Nad horyzontem', skyBelow: 'Pod horyzontem',
+    skyLegStar: 'Gwiazda', skyLegPlanet: 'Planeta / Słońce / Księżyc', skyLegGal: 'Galaktyka', skyLegNeb: 'Mgławica / Gromada',
+    skyHintDrag: 'Przeciągaj aby obracać • Scroll aby przybliżać'
+  },
+  en: {
+    navHome: 'Home',
+    toolsLabel: 'Tools',
+    heroEyebrow: 'SCIENCE • SPACE • MATHEMATICS',
+    heroTitle: 'Explore the numbers.<br><span style="color:#69bfff">Understand the universe.</span>',
+    heroDesc: 'Your hub for calculations, unit conversions, exploring the Solar System, and stargazing with a live night sky map. Pick a tool from <b>Tools</b>.',
+    footer: 'NEXUS • SCIENTIFIC TOOLS · Interactive Edition',
+    homeWelcome: 'Welcome to NEXUS',
+    homeSub: 'Choose one of the five scientific tools below.',
+    homePill: '5 TOOLS AVAILABLE',
+    mNumT: 'Number calculator', mNumD: 'Powers and giant numbers',
+    mUniT: 'Unit converter', mUniD: 'Length, mass, temp., speed',
+    mPlaT: 'Planet database', mPlaD: 'Solar System planetary data',
+    mDisT: 'Distance & travel time', mDisD: 'Orbits, distance & flight time',
+    mSkyT: 'Night sky map', mSkyD: 'Constellations, planets & Messier',
+    // Numbers
+    numSub: 'Raise numbers to powers and discover the names of enormous values.',
+    numBase: 'Base', numExp: 'Exponent', numBtn: 'Calculate power →',
+    numRes: 'Result', numCalcVal: 'Calculated value',
+    numErr: 'Enter a valid base and an integer exponent from 0 to 10,000.',
+    numZero: '0⁰ is indeterminate in this calculator.',
+    numNoName: 'name not in calculator',
+    numOrder: 'Order of magnitude: ',
+    numHint: 'Names follow the English short scale. For powers of 10 the calculator recognizes names up to 10^100.',
+    // Units
+    uniSub: 'Convert length, mass, temperature, and speed.',
+    uniVal: 'Value', uniCat: 'Category', uniFrom: 'From unit', uniTo: 'To unit',
+    uniSwap: '⇅ Swap units', uniRes: 'Conversion result',
+    uniEmpty: 'Enter a value to convert.',
+    uniAbsZero: 'This temperature is below absolute zero (−273.15 °C).',
+    // Planets
+    plaSub: 'Select a planet to inspect its key physical and orbital parameters.',
+    plaDistSun: 'M km from Sun',
+    plaDiam: 'Diameter', plaMass: 'Mass', plaAvgSun: 'Avg. distance from Sun',
+    plaYear: 'Orbital period (Year)', plaRot: 'Rotation period', plaTemp: 'Avg. temperature',
+    plaDays: 'days', plaDay1: '1 Earth day', plaDayN: 'Earth days', plaDaysN: 'Earth days',
+    plaHint: 'Values are rounded; temperatures and rotation periods depend on measurement definition.',
+    wTitle: 'Your weight on other planets', wLabel: 'Your weight on Earth (kg)',
+    wResLabel: 'Planet', wGrav: 'Gravity', wEarth: 'Earth',
+    wErr: 'Enter a weight greater than zero.',
+    wHint: 'Your mass stays the same. Result shows what an Earth scale would read under each planet\'s gravity (at 1 bar for gas giants).',
+    // Distance & Travel Time
+    disSub: 'Compare two planets, inspect their distance, and estimate travel time.',
+    disP1: 'First planet', disP2: 'Second planet',
+    disRes: 'Estimated distance', disLightMin: 'light-minutes',
+    disSame: 'Select two different planets.',
+    disDate: 'Map date', disPlay: '▶ Play', disPause: '❚❚ Pause', disToday: 'Today',
+    disNotice: 'Illustrative model: assumes coplanar circular orbits computed from J2000 mean longitudes. Animation: 1 second ≈ 20 days.',
+    trTitle: 'Travel time (straight line)',
+    trSub: 'Purely illustrative — ignoring orbital mechanics & transfer trajectories',
+    trCar: 'Car', trPlane: 'Airliner', trProbe: 'Space probe (New Horizons)', trLight: 'Speed of light',
+    trSpeedUnit: 'km/h', trSpeedLight: '299,792 km/s',
+    // Night Sky Map
+    skySub: 'Interactive stereographic star chart computed in real time (J2000 → LST → Alt/Az).',
+    skyPill: 'PLANETARIUM • LIVE',
+    skySearch: 'Search star, constellation, planet or Messier...',
+    skyLocation: 'Observer location', skyLat: 'Latitude (°N/−S)', skyLon: 'Longitude (°E/−W)',
+    skyDateTime: 'Date & time (local)', skyNow: 'Now',
+    skyTimeShift: 'Time offset',
+    skyLayers: 'Map layers',
+    lConst: 'Const. lines', lConstN: 'Const. names', lStarN: 'Star names',
+    lMessier: 'Messier DSOs', lPlanets: 'Planets & Moon', lGrid: 'Alt/Az grid',
+    lEcliptic: 'Ecliptic', lMilky: 'Milky Way', lNight: 'Night vision (red)',
+    skyInspect: 'Object inspector',
+    skyInspectEmpty: 'Hover or click any star, planet, Messier object, or constellation on the sky map.',
+    skyReset: 'Reset view',
+    skyTypeStar: 'Star', skyTypePlanet: 'Planet', skyTypeSun: 'Sun', skyTypeMoon: 'Moon',
+    skyTypeGalaxy: 'Galaxy', skyTypeNebula: 'Nebula', skyTypeCluster: 'Cluster', skyTypeConst: 'Constellation',
+    skyMag: 'Magnitude', skyAlt: 'Altitude (Alt)', skyAz: 'Azimuth (Az)',
+    skyRA: 'Right Asc. (RA)', skyDec: 'Declination (Dec)', skyDist: 'Distance',
+    skySpec: 'Spectral class', skyPhase: 'Moon phase',
+    skyAbove: 'Above horizon', skyBelow: 'Below horizon',
+    skyLegStar: 'Star', skyLegPlanet: 'Planet / Sun / Moon', skyLegGal: 'Galaxy', skyLegNeb: 'Nebula / Cluster',
+    skyHintDrag: 'Drag to rotate • Scroll to zoom'
+  }
+};
+const tr = k => T[currentLang][k] || k;
+
+function updateChromeText() {
+  $('navHome').textContent = tr('navHome');
+  $('toolsLabel').textContent = tr('toolsLabel');
+  $('heroEyebrow').textContent = tr('heroEyebrow');
+  $('heroTitle').innerHTML = tr('heroTitle');
+  $('heroDesc').innerHTML = tr('heroDesc');
+  $('footerTxt').textContent = tr('footer');
+  ['mNumT','mNumD','mUniT','mUniD','mPlaT','mPlaD','mDisT','mDisD','mSkyT','mSkyD'].forEach(id => {
+    $(id).textContent = tr(id);
+  });
+}
+
+// ===================== HOME & NAVIGATION =====================
+function renderHome() {
+  $('view').innerHTML = `
+    <div class="page-head">
+      <div><h2>${tr('homeWelcome')}</h2><p>${tr('homeSub')}</p></div>
+      <span class="pill">${tr('homePill')}</span>
+    </div>
+    <div class="home-grid">
+      <button class="planet-card" onclick="openTool('numbers')"><span class="planet-dot" style="background:linear-gradient(135deg,#8de7ff,#2866d7)">𝑥ⁿ</span><strong>${tr('mNumT')}</strong><small>${tr('mNumD')}</small></button>
+      <button class="planet-card" onclick="openTool('units')"><span class="planet-dot" style="background:linear-gradient(135deg,#8de7ff,#2866d7)">⇄</span><strong>${tr('mUniT')}</strong><small>${tr('mUniD')}</small></button>
+      <button class="planet-card" onclick="openTool('planets')"><span class="planet-dot" style="background:linear-gradient(135deg,#8de7ff,#2866d7)">◉</span><strong>${tr('mPlaT')}</strong><small>${tr('mPlaD')}</small></button>
+      <button class="planet-card" onclick="openTool('distance')"><span class="planet-dot" style="background:linear-gradient(135deg,#8de7ff,#2866d7)">◎</span><strong>${tr('mDisT')}</strong><small>${tr('mDisD')}</small></button>
+      <button class="planet-card" onclick="openTool('sky')" style="border-color:rgba(105,213,255,.38);background:linear-gradient(145deg,#12294d,#0b1930)"><span class="planet-dot" style="background:linear-gradient(135deg,#ffd56a,#69d5ff)">✦</span><strong>${tr('mSkyT')}</strong><small>${tr('mSkyD')}</small></button>
+    </div>`;
+}
+
+function showHome() {
+  currentTool = 'home';
+  stopAllAnimations();
+  $('dropdown').classList.remove('open');
+  $('hero').style.display = 'block';
+  renderHome();
+}
+
+function openTool(tool) {
+  currentTool = tool;
+  stopAllAnimations();
+  $('dropdown').classList.remove('open');
+  $('hero').style.display = 'none';
+  ({
+    numbers: renderNumbers,
+    units: renderUnits,
+    planets: renderPlanets,
+    distance: renderDistance,
+    sky: renderSky
+  }[tool])();
+}
+
+function stopAllAnimations() {
+  cancelAnimationFrame(frame); playing = false;
+  cancelAnimationFrame(skyFrame); skyPlaying = false;
+}
+
+// ===================== TOOL 1: NUMBER CALCULATOR =====================
+const namesPL = {0:'jeden',3:'tysiąc',6:'milion',9:'miliard',12:'bilion',15:'biliard',18:'trylion',21:'tryliard',24:'kwadrylion',27:'kwadryliard',30:'kwintylion',33:'kwintyliard',36:'sekstylion',39:'sekstyliard',42:'septylion',45:'septyliard',48:'oktylion',51:'oktyliard',54:'nonilion',57:'noniliard',60:'decylion',63:'decyliard',66:'undecylion',69:'undecyliard',72:'duodecylion',75:'duodecyliard',78:'tredecylion',81:'tredecyliard',84:'kwattuordecylion',87:'kwattuordecyliard',90:'kwindecylion',93:'kwindecyliard',96:'seksdecylion',99:'seksdecyliard',102:'septendecylion',105:'septendecyliard',108:'oktodecylion',111:'oktodecyliard',114:'nowemdecylion',117:'nowemdecyliard',120:'wigintylion'};
+const namesEN = {0:'one',3:'thousand',6:'million',9:'billion',12:'trillion',15:'quadrillion',18:'quintillion',21:'sextillion',24:'septillion',27:'octillion',30:'nonillion',33:'decillion',36:'undecillion',39:'duodecillion',42:'tredecillion',45:'quattuordecillion',48:'quindecillion',51:'sexdecillion',54:'septendecillion',57:'octodecillion',60:'novemdecillion',63:'vigintillion',99:'duotrigintillion'};
+
+function powerName(n) {
+  if (currentLang === 'en' && n === 100) return 'googol';
+  const map = currentLang === 'pl' ? namesPL : namesEN;
+  let group = Math.floor(n / 3) * 3, rem = n - group, word = map[group];
+  if (n < 0 || !word) return '';
+  if (group === 0) return currentLang === 'pl' ? ['jeden','dziesięć','sto'][rem] : ['one','ten','one hundred'][rem];
+  if (rem === 0) return word;
+  if (currentLang === 'pl') return ['dziesięć ','sto '][rem - 1] + (group === 3 ? 'tysięcy' : word + 'ów');
+  return ['ten ','one hundred '][rem - 1] + word;
+}
+
+function renderNumbers() {
+  $('view').innerHTML = `
+    <div class="page-head"><div><h2>${tr('mNumT')}</h2><p>${tr('numSub')}</p></div><span class="pill">MATHEMATICS</span></div>
+    <div class="grid">
+      <div class="field"><label>${tr('numBase')}</label><input id="base" type="number" value="10" step="any"></div>
+      <div class="field"><label>${tr('numExp')}</label><input id="exp" type="number" value="80" step="1"></div>
+      <div class="full"><button class="btn" onclick="calcPower()">${tr('numBtn')}</button></div>
+    </div>
+    <div id="numberResult" class="result"><div class="result-label">${tr('numRes')}</div></div>
+    <p class="hint">${tr('numHint')}</p>`;
+  calcPower();
+}
+
+function calcPower() {
+  let b = Number($('base').value), e = Number($('exp').value);
+  if ($('base').value.trim()===''||$('exp').value.trim()===''||!Number.isFinite(b)||!Number.isInteger(e)||e<0||e>10000) {
+    $('numberResult').innerHTML = `<span class="muted">${tr('numErr')}</span>`; return;
+  }
+  if (b===0 && e===0) { $('numberResult').innerHTML = `<span class="muted">${tr('numZero')}</span>`; return; }
+  let log = b===0 ? 0 : Math.log10(Math.abs(b))*e, v = Math.pow(b, e), display;
+  const approx = () => {
+    let x = Math.floor(log), m = Math.pow(10, log - x);
+    if (m >= 9.9995) { m = 1; x++; }
+    return '≈ ' + (b < 0 && e % 2 ? '−' : '') + fmt(m, {maximumFractionDigits:3}) + ' × 10^' + x;
+  };
+  if (b === 0) display = '0';
+  else if (Number.isSafeInteger(b) && log <= 150) display = (BigInt(b) ** BigInt(e)).toLocaleString(locale());
+  else if (Number.isFinite(v) && Math.abs(v) >= 1e-6 && Math.abs(v) < 1e15) display = fmt(v, {maximumSignificantDigits:12});
+  else display = approx();
+  let label = tr('numCalcVal');
+  if (b === 10) label = '10^' + e + ' — ' + (powerName(e) || tr('numNoName'));
+  else if (b > 0 && Math.abs(log - Math.round(log)) < 1e-9) {
+    let named = powerName(Math.round(log));
+    if (named) label = tr('numOrder') + named;
+  }
+  $('numberResult').innerHTML = `<div class="result-label">${tr('numRes')}</div><div class="result-main">${display}</div><div class="muted">${label}</div>`;
+}
+
+// ===================== TOOL 2: UNIT CONVERTER =====================
+const unitData = {
+  length: {
+    pl: 'Długość', en: 'Length', defaults: ['m','ft'],
+    items: [
+      ['mm', 'Milimetr (mm)', 'Millimeter (mm)', .001],
+      ['cm', 'Centymetr (cm)', 'Centimeter (cm)', .01],
+      ['m', 'Metr (m)', 'Meter (m)', 1],
+      ['km', 'Kilometr (km)', 'Kilometer (km)', 1000],
+      ['in', 'Cal (in)', 'Inch (in)', .0254],
+      ['ft', 'Stopa (ft)', 'Foot (ft)', .3048],
+      ['yd', 'Jard (yd)', 'Yard (yd)', .9144],
+      ['mi', 'Mila (mi)', 'Mile (mi)', 1609.344],
+      ['NM', 'Mila morska (NM)', 'Nautical mile (NM)', 1852],
+      ['AU', 'Jednostka astronomiczna (AU)', 'Astronomical unit (AU)', 149597870700],
+      ['ly', 'Rok świetlny (ly)', 'Light-year (ly)', 9.460730472e15],
+      ['pc', 'Parsek (pc)', 'Parsec (pc)', 3.085677581e16]
+    ]
+  },
+  mass: {
+    pl: 'Masa', en: 'Mass', defaults: ['kg','lb'],
+    items: [
+      ['mg', 'Miligram (mg)', 'Milligram (mg)', .000001],
+      ['g', 'Gram (g)', 'Gram (g)', .001],
+      ['kg', 'Kilogram (kg)', 'Kilogram (kg)', 1],
+      ['t', 'Tona (t)', 'Metric ton (t)', 1000],
+      ['oz', 'Uncja (oz)', 'Ounce (oz)', .028349523125],
+      ['lb', 'Funt (lb)', 'Pound (lb)', .45359237],
+      ['ct', 'Karat (ct)', 'Carat (ct)', .0002],
+      ['Me', 'Masa Ziemi (M⊕)', 'Earth mass (M⊕)', 5.9722e24],
+      ['Ms', 'Masa Słońca (M☉)', 'Solar mass (M☉)', 1.98847e30]
+    ]
+  },
+  temp: {
+    pl: 'Temperatura', en: 'Temperature', defaults: ['C','F'],
+    items: [
+      ['C', 'Celsjusz (°C)', 'Celsius (°C)', {to:v=>v+273.15, from:k=>k-273.15}],
+      ['F', 'Fahrenheit (°F)', 'Fahrenheit (°F)', {to:v=>(v+459.67)*5/9, from:k=>k*9/5-459.67}],
+      ['K', 'Kelwin (K)', 'Kelvin (K)', {to:v=>v, from:k=>k}],
+      ['R', 'Rankine (°R)', 'Rankine (°R)', {to:v=>v*5/9, from:k=>k*9/5}]
+    ]
+  },
+  speed: {
+    pl: 'Prędkość', en: 'Speed', defaults: ['kmh','mph'],
+    items: [
+      ['ms', 'Metr na sekundę (m/s)', 'Meter per second (m/s)', 1],
+      ['kmh', 'Kilometr na godzinę (km/h)', 'Kilometer per hour (km/h)', 1/3.6],
+      ['mph', 'Mila na godzinę (mph)', 'Mile per hour (mph)', .44704],
+      ['fts', 'Stopa na sekundę (ft/s)', 'Foot per second (ft/s)', .3048],
+      ['kn', 'Węzeł (kn)', 'Knot (kn)', 1852/3600],
+      ['kms', 'Kilometr na sekundę (km/s)', 'Kilometer per second (km/s)', 1000],
+      ['mach', 'Mach (15 °C)', 'Mach (15 °C)', 340.29],
+      ['c', 'Prędkość światła (c)', 'Speed of light (c)', 299792458]
+    ]
+  }
+};
+let activeUnitCat = 'length';
+
+function renderUnits() {
+  const catKeys = Object.keys(unitData);
+  $('view').innerHTML = `
+    <div class="page-head"><div><h2>${tr('mUniT')}</h2><p>${tr('uniSub')}</p></div><span class="pill">CONVERSION</span></div>
+    <div class="tabs">${catKeys.map(k => `<button class="tab ${k===activeUnitCat?'active':''}" onclick="setCategory('${k}')">${unitData[k][currentLang]}</button>`).join('')}</div>
+    <div class="grid">
+      <div class="field"><label>${tr('uniVal')}</label><input id="unitValue" type="number" value="1" step="any" oninput="convertUnit()"></div>
+      <div class="field"><label>${tr('uniCat')}</label><select id="unitCategory" onchange="setCategory(this.value)">${catKeys.map(k => `<option value="${k}" ${k===activeUnitCat?'selected':''}>${unitData[k][currentLang]}</option>`).join('')}</select></div>
+      <div class="field"><label>${tr('uniFrom')}</label><select id="fromUnit" onchange="convertUnit()"></select></div>
+      <div class="field"><label>${tr('uniTo')}</label><select id="toUnit" onchange="convertUnit()"></select></div>
+    </div>
+    <div class="swaprow"><button class="btn ghost" onclick="swapUnits()">${tr('uniSwap')}</button></div>
+    <div class="result" id="unitResult"></div>`;
+  setCategory(activeUnitCat);
+}
+
+function setCategory(cat) {
+  activeUnitCat = cat;
+  $('unitCategory').value = cat;
+  const keys = Object.keys(unitData);
+  document.querySelectorAll('.tab').forEach((x, i) => x.classList.toggle('active', keys[i] === cat));
+  const opts = unitData[cat].items.map(it => `<option value="${it[0]}">${currentLang==='pl'?it[1]:it[2]}</option>`).join('');
+  $('fromUnit').innerHTML = opts;
+  $('toUnit').innerHTML = opts;
+  [$('fromUnit').value, $('toUnit').value] = unitData[cat].defaults;
+  convertUnit();
+}
+
+function swapUnits() {
+  let a = $('fromUnit').value; $('fromUnit').value = $('toUnit').value; $('toUnit').value = a;
+  convertUnit();
+}
+
+function convertUnit() {
+  if (!$('fromUnit').value) return;
+  const cat = activeUnitCat, raw = $('unitValue').value.trim(), v = Number(raw);
+  if (raw === '' || !Number.isFinite(v)) { $('unitResult').innerHTML = `<div class="muted">${tr('uniEmpty')}</div>`; return; }
+  const items = unitData[cat].items;
+  const fromIt = items.find(x => x[0] === $('fromUnit').value);
+  const toIt = items.find(x => x[0] === $('toUnit').value);
+  let r;
+  if (cat === 'temp') {
+    let k = fromIt[3].to(v);
+    if (k < -1e-9) { $('unitResult').innerHTML = `<div class="muted">${tr('uniAbsZero')}</div>`; return; }
+    r = Math.round(toIt[3].from(k) * 1e8) / 1e8;
+  } else {
+    r = v * fromIt[3] / toIt[3];
+  }
+  const out = Number.isFinite(r) ? fmt(r, {maximumSignificantDigits:12}) : '—';
+  const fName = currentLang==='pl' ? fromIt[1] : fromIt[2];
+  const tName = currentLang==='pl' ? toIt[1] : toIt[2];
+  const dispRaw = currentLang==='pl' ? raw.replace('.',',') : raw;
+  $('unitResult').innerHTML = `<div class="result-label">${tr('uniRes')}</div><div class="result-main">${out}</div><div class="muted">${dispRaw} ${fName} = ${out} ${tName}</div>`;
+}
+
+// ===================== TOOL 3: PLANET DATABASE =====================
+// [namePL, nameEN, diamKm, massKg, distMkm, AU, yearDays, rotDays, tempC, color, grav]
+const planets = [
+  ['Merkury','Mercury',4879,3.301e23,57.9,.387,88,58.6,167,'#a9a49a',3.7],
+  ['Wenus','Venus',12104,4.867e24,108.2,.723,224.7,243,464,'#d7a65b',8.9],
+  ['Ziemia','Earth',12742,5.972e24,149.6,1,365.256,1,15,'#3988df',9.8],
+  ['Mars','Mars',6779,6.417e23,227.9,1.524,687,1.03,-65,'#d66b4b',3.7],
+  ['Jowisz','Jupiter',139820,1.898e27,778.6,5.203,4332.6,.414,-110,'#c89b73',23.1],
+  ['Saturn','Saturn',116460,5.683e26,1433.5,9.537,10759,.444,-140,'#d8c28c',9.0],
+  ['Uran','Uranus',50724,8.681e25,2872.5,19.19,30687,.718,-195,'#75cbd5',8.7],
+  ['Neptun','Neptune',49244,1.024e26,4495.1,30.07,60190,.671,-200,'#456bd2',11.0]
+];
+const pName = i => currentLang === 'pl' ? planets[i][0] : planets[i][1];
+let currentPlanet = 2;
+
+function renderPlanets() {
+  $('view').innerHTML = `
+    <div class="page-head"><div><h2>${tr('mPlaT')}</h2><p>${tr('plaSub')}</p></div><span class="pill">SOLAR SYSTEM</span></div>
+    <div class="planet-grid">${planets.map((p, i) => `
+      <button class="planet-card ${i===currentPlanet?'active':''}" onclick="selectPlanet(${i},this)">
+        <span class="planet-dot" style="background:${p[9]}"></span>
+        <strong>${pName(i)}</strong>
+        <small>${fmt(p[4])} ${tr('plaDistSun')}</small>
+      </button>`).join('')}
+    </div>
+    <div id="planetStats"></div>
+    <div class="weight">
+      <h3>${tr('wTitle')}</h3>
+      <div class="field"><label>${tr('wLabel')}</label><input id="myWeight" type="number" min="0" step="any" value="70" oninput="showWeight()"></div>
+      <div class="result" id="weightResult"></div>
+      <p class="hint">${tr('wHint')}</p>
+    </div>`;
+  selectPlanet(currentPlanet, document.querySelectorAll('.planet-card')[currentPlanet]);
+}
+
+function showWeight() {
+  const raw = $('myWeight').value.trim(), m = Number(raw), p = planets[currentPlanet];
+  if (raw === '' || !Number.isFinite(m) || m <= 0) { $('weightResult').innerHTML = `<div class="muted">${tr('wErr')}</div>`; return; }
+  const g = p[10];
+  $('weightResult').innerHTML = `<div class="result-label">${tr('wResLabel')}: ${pName(currentPlanet)}</div><div class="result-main">${fmt(m*g/9.8,{maximumFractionDigits:1})} kg</div><div class="muted">${tr('wGrav')}: ${fmt(g,{minimumFractionDigits:1})} m/s² (${tr('wEarth')}: ${fmt(9.8,{minimumFractionDigits:1})} m/s²)</div>`;
+}
+
+function selectPlanet(i, el) {
+  currentPlanet = i;
+  document.querySelectorAll('.planet-card').forEach(x => x.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const p = planets[i];
+  const massStr = (currentLang === 'pl' ? p[3].toExponential(3).replace('.', ',') : p[3].toExponential(3)).replace('e+', ' × 10^');
+  const rotStr = p[7] === 1 ? tr('plaDay1') : fmt(p[7]) + ' ' + (Number.isInteger(p[7]) ? tr('plaDaysN') : tr('plaDayN'));
+  $('planetStats').innerHTML = `
+    <div class="stats">
+      <div class="stat"><small>${tr('plaDiam')}</small><strong>${fmt(p[2])} km</strong></div>
+      <div class="stat"><small>${tr('plaMass')}</small><strong>${massStr} kg</strong></div>
+      <div class="stat"><small>${tr('plaAvgSun')}</small><strong>${fmt(p[4])} ${currentLang==='pl'?'mln km':'M km'}</strong></div>
+      <div class="stat"><small>${tr('plaYear')}</small><strong>${fmt(p[6])} ${tr('plaDays')}</strong></div>
+      <div class="stat"><small>${tr('plaRot')}</small><strong>${rotStr}</strong></div>
+      <div class="stat"><small>${tr('plaTemp')}</small><strong>${p[8]} °C</strong></div>
+    </div>
+    <p class="hint">${tr('plaHint')}</p>`;
+  showWeight();
+}
+
+// ===================== TOOL 4: PLANET DISTANCE + TRAVEL TIME =====================
+const longitude0 = [252.25,181.98,100.46,355.45,34.40,49.94,313.23,304.88];
+const mapRadius = au => 20 + 230 * Math.sqrt(au / 30.07);
+let mapTime = Date.now(), playing = false, frame = 0, lastTick = 0, selPA = 2, selPB = 3;
+
+function angle(i, tMs = mapTime) {
+  return longitude0[i] * Math.PI / 180 + 2 * Math.PI * ((tMs - Date.UTC(2000,0,1,12)) / 86400000) / planets[i][6];
+}
+
+function formatTravelTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '—';
+  if (seconds < 60) return fmt(seconds, {maximumFractionDigits:1}) + (currentLang==='pl' ? ' s' : ' s');
+  const mins = seconds / 60;
+  if (mins < 60) return fmt(mins, {maximumFractionDigits:1}) + (currentLang==='pl' ? ' min' : ' min');
+  const hrs = mins / 60;
+  if (hrs < 48) return fmt(hrs, {maximumFractionDigits:1}) + (currentLang==='pl' ? ' godz.' : ' hrs');
+  const days = hrs / 24;
+  if (days < 365.25) return fmt(days, {maximumFractionDigits:0}) + (currentLang==='pl' ? ' dni' : ' days');
+  const years = days / 365.25;
+  if (years < 1000) return fmt(years, {maximumFractionDigits:1}) + (currentLang==='pl' ? ' lat' : ' yrs');
+  return fmt(years, {maximumFractionDigits:0}) + (currentLang==='pl' ? ' lat' : ' yrs');
+}
+
+function renderDistance() {
+  $('view').innerHTML = `
+    <div class="page-head"><div><h2>${tr('mDisT')}</h2><p>${tr('disSub')}</p></div><span class="pill">ORBITAL ESTIMATE</span></div>
+    <div class="grid">
+      <div class="field"><label>${tr('disP1')}</label><select id="planetA" onchange="selPA=this.selectedIndex;drawMap()">${planets.map((p,i)=>`<option ${i===selPA?'selected':''}>${pName(i)}</option>`).join('')}</select></div>
+      <div class="field"><label>${tr('disP2')}</label><select id="planetB" onchange="selPB=this.selectedIndex;drawMap()">${planets.map((p,i)=>`<option ${i===selPB?'selected':''}>${pName(i)}</option>`).join('')}</select></div>
+    </div>
+    <div id="distanceResult" class="result"></div>
+    <div id="travelTimeSection" class="travel-section"></div>
+    <div class="map-box">
+      <svg id="solarMap" viewBox="-270 -270 540 540" role="img" aria-label="Solar System Map">
+        ${planets.map((p,i)=>`<circle id="orbit${i}" r="${mapRadius(p[5])}" fill="none"/>`).join('')}
+        <circle r="14" fill="#ffd56a"/>
+        <line id="link" stroke="#69d5ff" stroke-width="2" stroke-dasharray="6 5"/>
+        ${planets.map((p,i)=>`<g id="body${i}"><circle class="halo" r="12" fill="none" stroke="#69d5ff" stroke-width="2"/><circle r="6.5" fill="${p[9]}"><title>${pName(i)}</title></circle><text y="-18" text-anchor="middle" fill="#edf5ff" font-size="18" font-weight="700">${pName(i)}</text></g>`).join('')}
+      </svg>
+      <div class="map-bar"><span id="mapDate"></span><div><button class="btn ghost" id="playBtn" onclick="togglePlay()"></button> <button class="btn ghost" onclick="resetMap()">${tr('disToday')}</button></div></div>
+    </div>
+    <div class="notice">${tr('disNotice')}</div>`;
+  mapTime = Date.now();
+  setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function drawMap() {
+  if (!$('solarMap')) return;
+  let ia = $('planetA').selectedIndex, ib = $('planetB').selectedIndex, pos = [];
+  planets.forEach((p, i) => {
+    let t = angle(i), r = mapRadius(p[5]), on = i === ia || i === ib;
+    pos[i] = [r * Math.cos(t), -r * Math.sin(t)];
+    let g = $('body' + i);
+    g.setAttribute('transform', `translate(${pos[i]})`);
+    g.querySelector('.halo').style.display = g.querySelector('text').style.display = on ? '' : 'none';
+    $('orbit' + i).setAttribute('stroke', on ? '#4b9bff' : '#284366');
+  });
+  ['x1','y1','x2','y2'].forEach((k, n) => $('link').setAttribute(k, pos[n<2?ia:ib][n%2]));
+  $('mapDate').textContent = tr('disDate') + ': ' + new Date(mapTime).toLocaleDateString(locale());
+  planetDistance();
+}
+
+function planetDistance() {
+  let ia = $('planetA').selectedIndex, ib = $('planetB').selectedIndex;
+  if (ia === ib) {
+    $('distanceResult').innerHTML = `<div class="muted">${tr('disSame')}</div>`;
+    $('travelTimeSection').innerHTML = '';
+    return;
+  }
+  let ra = planets[ia][5], rb = planets[ib][5];
+  let d = Math.sqrt(ra*ra + rb*rb - 2*ra*rb*Math.cos(angle(ia) - angle(ib)));
+  let km = d * 149597870.7;
+  $('distanceResult').innerHTML = `
+    <div class="result-label">${tr('disRes')}: ${pName(ia)} ↔ ${pName(ib)}</div>
+    <div class="result-main">${fmt(km,{maximumFractionDigits:0})} km</div>
+    <div class="muted">${fmt(d,{maximumFractionDigits:4})} AU　•　${fmt(km/299792.458/60,{maximumFractionDigits:1})} ${tr('disLightMin')}</div>`;
+
+  // Travel times (straight line)
+  const modes = [
+    { icon:'🚗', name:tr('trCar'), speedKmh:100, speedLabel:`100 ${tr('trSpeedUnit')}` },
+    { icon:'✈️', name:tr('trPlane'), speedKmh:900, speedLabel:`900 ${tr('trSpeedUnit')}` },
+    { icon:'🛰️', name:tr('trProbe'), speedKmh:58000, speedLabel:`${fmt(58000)} ${tr('trSpeedUnit')}` },
+    { icon:'⚡', name:tr('trLight'), speedKmh:299792.458*3600, speedLabel:tr('trSpeedLight') }
+  ];
+  $('travelTimeSection').innerHTML = `
+    <div class="travel-title"><span>${tr('trTitle')}</span><small>${tr('trSub')}</small></div>
+    <div class="travel-grid">
+      ${modes.map(m => {
+        const sec = (km / m.speedKmh) * 3600;
+        return `<div class="travel-card">
+          <div class="travel-head"><span class="travel-icon">${m.icon}</span><span>${m.name}</span></div>
+          <div class="travel-val">${formatTravelTime(sec)}</div>
+          <div class="travel-speed">${m.speedLabel}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function setPlaying(on) {
+  cancelAnimationFrame(frame); playing = on; lastTick = 0;
+  if ($('playBtn')) $('playBtn').textContent = on ? tr('disPause') : tr('disPlay');
+  drawMap();
+  if (on) frame = requestAnimationFrame(tick);
+}
+function tick(now) {
+  if (!$('solarMap')) { playing = false; return; }
+  if (lastTick) mapTime += Math.min(now - lastTick, 100) * 20 * 86400;
+  lastTick = now; drawMap(); frame = requestAnimationFrame(tick);
+}
+function togglePlay() { setPlaying(!playing); }
+function resetMap() { mapTime = Date.now(); setPlaying(false); }
+
+// ===================== TOOL 5: NIGHT SKY MAP (PRIMARY FOCUS) =====================
+// Bright Star Catalog: [id, namePL, nameEN, raHrs, decDeg, mag, spectral, distLY]
+const STARS = [
+  ['polar','Gwiazda Polarna','Polaris',2.530,89.264,1.98,'F7',433],
+  ['siriu','Syriusz','Sirius',6.752,-16.716,-1.46,'A1',8.6],
+  ['canop','Kanopus','Canopus',6.399,-52.696,-0.74,'A9',310],
+  ['arctu','Arktur','Arcturus',14.261,19.182,-0.05,'K1',37],
+  ['vega','Wega','Vega',18.616,38.784,0.03,'A0',25],
+  ['capel','Kapella','Capella',5.278,45.998,0.08,'G8',43],
+  ['rigel','Rigel','Rigel',5.242,-8.202,0.13,'B8',860],
+  ['procy','Procjon','Procyon',7.655,5.225,0.34,'F5',11.5],
+  ['betel','Betelgeza','Betelgeuse',5.919,7.407,0.42,'M1',548],
+  ['achern','Achernar','Achernar',1.629,-57.237,0.46,'B6',139],
+  ['altai','Altair','Altair',19.846,8.868,0.76,'A7',16.7],
+  ['aldeb','Aldebaran','Aldebaran',4.599,16.509,0.86,'K5',65],
+  ['spica','Spika','Spica',13.420,-11.161,0.97,'B1',250],
+  ['antar','Antares','Antares',16.490,-26.432,0.96,'M1',550],
+  ['pollu','Polluks','Pollux',7.755,28.026,1.14,'K0',34],
+  ['fomal','Fomalhaut','Fomalhaut',22.961,-29.622,1.16,'A3',25],
+  ['deneb','Deneb','Deneb',20.691,45.280,1.25,'A2',2600],
+  ['regul','Regulus','Regulus',10.140,11.967,1.35,'B8',79],
+  ['casto','Kastor','Castor',7.577,31.888,1.58,'A1',51],
+  ['bella','Bellatrix','Bellatrix',5.419,6.350,1.64,'B2',250],
+  ['elnat','Elnath','Elnath',5.438,28.608,1.65,'B7',131],
+  ['alnil','Alnilam','Alnilam',5.604,-1.202,1.69,'B0',2000],
+  ['alnit','Alnitak','Alnitak',5.679,-1.943,1.77,'O9',1260],
+  ['minta','Mintaka','Mintaka',5.533,-0.299,2.23,'O9',1200],
+  ['saiph','Saiph','Saiph',5.796,-9.670,2.09,'B0',650],
+  ['dubhe','Dubhe','Dubhe',11.062,61.751,1.79,'K0',123],
+  ['merak','Merak','Merak',11.031,56.382,2.37,'A1',79],
+  ['phecd','Phekda','Phecda',11.897,53.695,2.44,'A0',83],
+  ['megre','Megrez','Megrez',12.257,57.033,3.31,'A3',81],
+  ['aliot','Alioth','Alioth',12.900,55.960,1.77,'A0',83],
+  ['mizar','Mizar','Mizar',13.399,54.925,2.23,'A2',83],
+  ['alkai','Alkaid','Alkaid',13.792,49.313,1.86,'B3',104],
+  ['kocha','Kochab','Kochab',14.845,74.156,2.08,'K4',131],
+  ['pherk','Pherkad','Pherkad',15.345,71.834,3.05,'A3',487],
+  ['yild','Yildun','Yildun',17.537,86.586,4.35,'A1',172],
+  ['caph','Caph','Caph',0.153,59.150,2.27,'F2',55],
+  ['sched','Schedar','Schedar',0.675,56.537,2.23,'K0',228],
+  ['gamma_cas','Gamma Cas','Gamma Cas',0.945,60.717,2.47,'B0',550],
+  ['ruchb','Ruchbah','Ruchbah',1.430,60.235,2.68,'A5',99],
+  ['segin','Segin','Segin',1.907,63.670,3.37,'B3',410],
+  ['sadr','Sadr','Sadr',20.370,40.257,2.23,'F8',1800],
+  ['gienna','Gienah (Cyg)','Gienah',20.770,33.970,2.48,'K0',73],
+  ['faw','Fawaris','Fawaris',19.749,45.131,2.87,'B9',165],
+  ['albir','Albireo','Albireo',19.512,27.960,3.05,'K3',430],
+  ['sheli','Sheliak','Sheliak',18.835,33.363,3.52,'B8',960],
+  ['sulaf','Sulafat','Sulafat',18.982,32.690,3.25,'B9',620],
+  ['taraz','Tarazed','Tarazed',19.771,10.613,2.72,'K3',460],
+  ['alsha','Alshain','Alshain',19.922,6.407,3.71,'G8',45],
+  ['denebola','Denebola','Denebola',11.818,14.572,2.14,'A3',36],
+  ['algieb','Algieba','Algieba',10.333,19.842,2.08,'K1',130],
+  ['zosma','Zosma','Zosma',11.235,20.524,2.56,'A4',58],
+  ['chert','Chertan','Chertan',11.237,15.429,3.33,'A2',165],
+  ['adhaf','Adhafera','Adhafera',10.278,23.417,3.43,'F0',274],
+  ['algen','Algenubi','Algenubi',9.764,23.774,2.97,'G1',247],
+  ['tiangu','Tianguan','Tianguan',5.627,21.142,3.00,'B2',440],
+  ['alcyo','Alcyone','Alcyone',3.791,24.105,2.87,'B7',440],
+  ['alhen','Alhena','Alhena',6.629,16.399,1.93,'A1',109],
+  ['wasat','Wasat','Wasat',7.335,21.982,3.53,'F0',60],
+  ['mebsu','Mebsuta','Mebsuta',6.732,25.131,3.06,'G8',840],
+  ['mirfa','Mirfak','Mirfak',3.405,49.861,1.79,'F5',510],
+  ['algol','Algol','Algol',3.136,40.956,2.12,'B8',90],
+  ['atiks','Atik','Atik',3.902,31.884,2.85,'B1',750],
+  ['menka','Menkalinan','Menkalinan',5.992,44.948,1.90,'A2',81],
+  ['mahas','Mahasim','Mahasim',5.995,37.213,2.62,'A0',166],
+  ['hass','Hassaleh','Hassaleh',4.950,33.166,2.69,'K3',500],
+  ['marka','Markab','Markab',23.079,15.205,2.49,'B9',133],
+  ['schea','Scheat','Scheat',23.063,28.083,2.42,'M2',196],
+  ['alge_peg','Algenib','Algenib',0.221,15.184,2.83,'B2',390],
+  ['alpher','Alpheratz','Alpheratz',0.140,29.091,2.06,'B8',97],
+  ['mirac','Mirach','Mirach',1.162,35.621,2.05,'M0',197],
+  ['almach','Almach','Almach',2.065,42.330,2.10,'K3',355],
+  ['izar','Izar','Izar',14.750,27.074,2.35,'K0',203],
+  ['muphr','Muphrid','Muphrid',13.911,18.398,2.68,'G0',37],
+  ['seginus','Seginus','Seginus',14.535,38.308,3.03,'A7',85],
+  ['nekka','Nekkar','Nekkar',15.032,40.391,3.50,'G8',219],
+  ['vind','Vindemiatrix','Vindemiatrix',13.036,10.959,2.83,'G8',110],
+  ['porri','Porrima','Porrima',12.694,-1.449,2.74,'F0',38],
+  ['zavij','Zavijava','Zavijava',11.845,1.765,3.60,'F9',35],
+  ['adhara','Adhara','Adhara',6.977,-28.972,1.50,'B2',430],
+  ['wezen','Wezen','Wezen',7.140,-26.393,1.83,'F8',1600],
+  ['mirza','Mirzam','Mirzam',6.378,-17.956,1.98,'B1',500],
+  ['aludr','Aludra','Aludra',7.402,-29.303,2.45,'B5',2000],
+  ['gomei','Gomeisa','Gomeisa',7.453,8.289,2.89,'B8',160],
+  ['shaul','Shaula','Shaula',17.560,-37.104,1.62,'B2',570],
+  ['sarga','Sargas','Sargas',17.622,-42.998,1.87,'F1',300],
+  ['dsh','Dschubba','Dschubba',16.006,-22.622,2.29,'B0',490],
+  ['graff','Graffias','Graffias',16.091,-19.806,2.62,'B1',400],
+  ['kaus_a','Kaus Australis','Kaus Australis',18.403,-34.385,1.85,'B9',143],
+  ['nunki','Nunki','Nunki',18.921,-26.297,2.05,'B2',228],
+  ['kaus_m','Kaus Media','Kaus Media',18.350,-29.828,2.70,'K3',348],
+  ['kaus_b','Kaus Borealis','Kaus Borealis',18.466,-25.422,2.81,'K1',78],
+  ['alder','Alderamin','Alderamin',21.310,62.586,2.45,'A8',49],
+  ['alfir','Alfirk','Alfirk',21.478,70.561,3.23,'B2',685],
+  ['errai','Errai','Errai',23.656,77.632,3.21,'K1',45],
+  ['eltan','Eltanin','Eltanin',17.943,51.489,2.23,'K5',154],
+  ['rasta','Rastaban','Rastaban',17.507,52.301,2.79,'G2',380],
+  ['thuba','Thuban','Thuban',14.073,64.376,3.65,'A0',303],
+  ['alphe','Alphecca','Alphecca',15.578,26.715,2.22,'A0',75],
+  ['nusak','Nusakan','Nusakan',15.464,29.106,3.68,'F0',114],
+  ['korne','Kornephoros','Kornephoros',16.504,21.490,2.78,'G7',139],
+  ['zeta_her','Zeta Her','Zeta Her',16.688,31.603,2.81,'G0',35],
+  ['rasal','Rasalgethi','Rasalgethi',17.244,14.390,3.37,'M5',360],
+  ['hamal','Hamal','Hamal',2.120,23.462,2.00,'K2',66],
+  ['shera','Sheratan','Sheratan',1.911,20.808,2.64,'A5',60],
+  ['diphd','Diphda','Diphda',0.726,-17.987,2.04,'K0',96],
+  ['enif','Enif','Enif',21.736,9.875,2.39,'K2',690],
+  ['rasalh','Rasalhague','Rasalhague',17.582,12.560,2.08,'A5',49]
+];
+const STAR_MAP = Object.fromEntries(STARS.map(s => [s[0], s]));
+
+// Spectral color mapping
+function specColor(sp) {
+  const c = sp[0];
+  return ({O:'#9bb8ff',B:'#a8c7ff',A:'#eef3ff',F:'#fff6e0',G:'#ffe49e',K:'#ffc07a',M:'#ff9369'})[c] || '#ffffff';
+}
+
+// 25 Constellations: [namePL, nameEN, latin, pairs]
+const CONSTELLATIONS = [
+  ['Wielka Niedźwiedzica','Ursa Major','Ursa Major',[['dubhe','merak'],['merak','phecd'],['phecd','megre'],['megre','dubhe'],['megre','aliot'],['aliot','mizar'],['mizar','alkai']]],
+  ['Mała Niedźwiedzica','Ursa Minor','Ursa Minor',[['polar','yild'],['yild','kocha'],['kocha','pherk'],['pherk','polar']]],
+  ['Kasjopeja','Cassiopeia','Cassiopeia',[['caph','sched'],['sched','gamma_cas'],['gamma_cas','ruchb'],['ruchb','segin']]],
+  ['Orion','Orion','Orion',[['betel','bella'],['bella','minta'],['minta','alnil'],['alnil','alnit'],['alnit','saiph'],['saiph','rigel'],['rigel','minta'],['alnit','betel']]],
+  ['Łabędź','Cygnus','Cygnus',[['deneb','sadr'],['sadr','albir'],['faw','sadr'],['sadr','gienna']]],
+  ['Lutnia','Lyra','Lyra',[['vega','sheli'],['sheli','sulaf'],['sulaf','vega']]],
+  ['Orzeł','Aquila','Aquila',[['taraz','altai'],['altai','alsha']]],
+  ['Lew','Leo','Leo',[['regul','algieb'],['algieb','adhaf'],['adhaf','algen'],['algieb','zosma'],['zosma','denebola'],['denebola','chert'],['chert','regul']]],
+  ['Byk','Taurus','Taurus',[['aldeb','tiangu'],['aldeb','elnat'],['aldeb','alcyo']]],
+  ['Bliźnięta','Gemini','Gemini',[['casto','pollu'],['pollu','wasat'],['wasat','alhen'],['casto','mebsu']]],
+  ['Perseusz','Perseus','Perseus',[['mirfa','algol'],['mirfa','atiks']]],
+  ['Woźnica','Auriga','Auriga',[['capel','menka'],['menka','mahas'],['mahas','elnat'],['elnat','hass'],['hass','capel']]],
+  ['Pegaz','Pegasus','Pegasus',[['marka','schea'],['schea','alpher'],['alpher','alge_peg'],['alge_peg','marka'],['marka','enif']]],
+  ['Andromeda','Andromeda','Andromeda',[['alpher','mirac'],['mirac','almach']]],
+  ['Wolarz','Boötes','Boötes',[['arctu','muphr'],['arctu','izar'],['izar','nekka'],['nekka','seginus'],['seginus','arctu']]],
+  ['Panna','Virgo','Virgo',[['spica','porri'],['porri','vind'],['porri','zavij']]],
+  ['Wielki Pies','Canis Major','Canis Major',[['siriu','mirza'],['siriu','adhara'],['adhara','wezen'],['wezen','aludr']]],
+  ['Mały Pies','Canis Minor','Canis Minor',[['procy','gomei']]],
+  ['Skorpion','Scorpius','Scorpius',[['graff','dsh'],['dsh','antar'],['antar','shaul'],['shaul','sarga']]],
+  ['Strzelec','Sagittarius','Sagittarius',[['kaus_a','kaus_m'],['kaus_m','kaus_b'],['kaus_b','nunki'],['nunki','kaus_a']]],
+  ['Cefeusz','Cepheus','Cepheus',[['alder','alfir'],['alfir','errai'],['errai','alder']]],
+  ['Smok','Draco','Draco',[['eltan','rasta'],['rasta','thuba']]],
+  ['Korona Północna','Corona Borealis','Corona Borealis',[['nusak','alphe']]],
+  ['Herkules','Hercules','Hercules',[['korne','zeta_her'],['korne','rasal']]],
+  ['Baran','Aries','Aries',[['hamal','shera']]]
+];
+
+// Deep Sky Objects (Messier Catalog)
+const MESSIER = [
+  ['M31','Galaktyka Andromedy','Andromeda Galaxy',0.712,41.269,3.4,'galaxy','2.5 mln ly'],
+  ['M42','Mgławica Oriona','Orion Nebula',5.588,-5.391,4.0,'nebula','1 344 ly'],
+  ['M45','Plejady','Pleiades',3.790,24.117,1.6,'cluster','444 ly'],
+  ['M13','Wielka Gromada w Herkulesie','Hercules Cluster',16.695,36.461,5.8,'cluster','22 200 ly'],
+  ['M57','Mgławica Pierścień','Ring Nebula',18.893,33.029,8.8,'nebula','2 570 ly'],
+  ['M1','Mgławica Kraba','Crab Nebula',5.575,22.014,8.4,'nebula','6 500 ly'],
+  ['M51','Galaktyka Wir','Whirlpool Galaxy',13.498,47.195,8.4,'galaxy','31 mln ly'],
+  ['M44','Żłóbek','Beehive Cluster',8.673,19.667,3.7,'cluster','577 ly'],
+  ['M8','Mgławica Laguna','Lagoon Nebula',18.063,-24.383,6.0,'nebula','4 100 ly'],
+  ['M3','Gromada M3','Messier 3',13.703,28.377,6.2,'cluster','33 900 ly'],
+  ['M27','Mgławica Hantle','Dumbbell Nebula',19.993,22.721,7.5,'nebula','1 360 ly'],
+  ['M81','Galaktyka Bodego','Bode\'s Galaxy',9.926,69.065,6.9,'galaxy','11.8 mln ly']
+];
+
+const LOCATIONS = [
+  ['Oleśnica / Wrocław (PL)', 51.21, 17.38],
+  ['Warszawa (PL)', 52.23, 21.01],
+  ['London (UK)', 51.51, -0.13],
+  ['New York (US)', 40.71, -74.01],
+  ['Tokyo (JP)', 35.68, 139.69],
+  ['Sydney (AU)', -33.87, 151.21],
+  ['Equator (0°, 0°)', 0.0, 0.0],
+  ['North Pole (90°N)', 90.0, 0.0]
+];
+
+let skyState = {
+  lat: 51.21, lon: 17.38,
+  baseTime: Date.now(),
+  offsetHours: 0,
+  rotDeg: 0,
+  zoom: 1,
+  layers: { const:true, constN:true, starN:true, messier:true, planets:true, grid:true, ecliptic:true, milky:true, night:false },
+  selected: null,
+  hovered: null
+};
+let skyFrame = 0, skyPlaying = false, skyLastTick = 0;
+let skyProjected = []; // interactive hit-test cache
+
+// Astronomical math helpers
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+function julianDate(ms) { return ms / 86400000 + 2440587.5; }
+function getLST(jd, lonDeg) {
+  const d = jd - 2451545.0;
+  let gmst = 280.46061837 + 360.98564736629 * d;
+  gmst = ((gmst % 360) + 360) % 360;
+  return (((gmst + lonDeg) % 360) + 360) % 360; // degrees
+}
+function eqToHor(raDeg, decDeg, latDeg, lstDeg) {
+  const ha = (lstDeg - raDeg) * D2R;
+  const dec = decDeg * D2R, lat = latDeg * D2R;
+  const sinAlt = Math.sin(dec) * Math.sin(lat) + Math.cos(dec) * Math.cos(lat) * Math.cos(ha);
+  const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+  const cosAz = (Math.sin(dec) - Math.sin(alt) * Math.sin(lat)) / (Math.cos(alt) * Math.cos(lat) || 1e-9);
+  let az = Math.acos(Math.max(-1, Math.min(1, cosAz)));
+  if (Math.sin(ha) > 0) az = 2 * Math.PI - az;
+  return { alt: alt * R2D, az: az * R2D };
+}
+function eclToEq(lonDeg, latDeg = 0) {
+  const eps = 23.4393 * D2R, l = lonDeg * D2R, b = latDeg * D2R;
+  const sinDec = Math.sin(b) * Math.cos(eps) + Math.cos(b) * Math.sin(eps) * Math.sin(l);
+  const dec = Math.asin(sinDec) * R2D;
+  const y = Math.sin(l) * Math.cos(eps) - Math.tan(b) * Math.sin(eps);
+  const x = Math.cos(l);
+  let ra = Math.atan2(y, x) * R2D;
+  ra = ((ra % 360) + 360) % 360;
+  return { ra, dec };
+}
+
+// Compute Sun, Moon (with phase), and major planets RA/Dec
+function getSolarSystemSky(ms) {
+  const d = (ms - Date.UTC(2000,0,1,12)) / 86400000;
+  const bodies = [];
+  // Sun
+  const gSun = (357.529 + 0.98560028 * d) * D2R;
+  const sunLon = (280.459 + 0.98564736 * d + 1.915 * Math.sin(gSun) + 0.020 * Math.sin(2 * gSun)) % 360;
+  const sunEq = eclToEq(sunLon, 0);
+  bodies.push({ id:'sun', type:'sun', namePL:'Słońce', nameEN:'Sun', ra:sunEq.ra, dec:sunEq.dec, mag:-26.7, color:'#ffe07d', r:8 });
+  // Moon
+  const Lmoon = 218.316 + 13.176396 * d;
+  const Mmoon = (134.963 + 13.064993 * d) * D2R;
+  const Fmoon = (93.272 + 13.229350 * d) * D2R;
+  const moonLon = Lmoon + 6.289 * Math.sin(Mmoon);
+  const moonLat = 5.128 * Math.sin(Fmoon);
+  const moonEq = eclToEq(moonLon, moonLat);
+  const phaseAngle = (((moonLon - sunLon) % 360) + 360) % 360;
+  const illum = Math.round((1 - Math.cos(phaseAngle * D2R)) / 2 * 100);
+  bodies.push({ id:'moon', type:'moon', namePL:'Księżyc', nameEN:'Moon', ra:moonEq.ra, dec:moonEq.dec, mag:-12.6, color:'#e4e9f2', r:7.5, phase:illum, phaseAngle });
+  // Planets (simple geocentric from our circular heliocentric positions)
+  const ex = Math.cos(angle(2, ms)), ey = Math.sin(angle(2, ms));
+  [0,1,3,4,5].forEach(pi => {
+    const r = planets[pi][5], a = angle(pi, ms);
+    const gx = r * Math.cos(a) - ex, gy = r * Math.sin(a) - ey;
+    const geoLon = Math.atan2(gy, gx) * R2D;
+    const eq = eclToEq(geoLon, 0);
+    bodies.push({ id:'pl_'+pi, type:'planet', namePL:planets[pi][0], nameEN:planets[pi][1], ra:eq.ra, dec:eq.dec, mag:[-0.5,-4.0,0.4,-2.2,0.5][[0,1,3,4,5].indexOf(pi)], color:planets[pi][9], r:5.2 });
+  });
+  return bodies;
+}
+
+function toDatetimeLocal(ms) {
+  const dt = new Date(ms);
+  const pad = n => String(n).padStart(2,'0');
+  return `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+}
+
+function renderSky() {
+  const curMs = skyState.baseTime + skyState.offsetHours * 3600000;
+  const L = skyState.layers;
+  const mkT = (key, label) => `<label class="sky-toggle ${L[key]?'on':''}" onclick="toggleSkyLayer('${key}',this)"><span class="dot-ind"></span><span>${label}</span></label>`;
+
+  $('view').innerHTML = `
+    <div class="page-head">
+      <div><h2>${tr('mSkyT')}</h2><p>${tr('skySub')}</p></div>
+      <span class="pill">${tr('skyPill')}</span>
+    </div>
+
+    <div class="sky-layout">
+      <div>
+        <div class="sky-canvas-wrap ${L.night?'night-vision':''}" id="skyWrap">
+          <canvas id="skyCanvas"></canvas>
+          <div class="sky-overlay-top">
+            <div class="sky-badge"><span id="skyClock">--</span> <span style="opacity:.5">|</span> <span id="skyLST">--</span></div>
+            <div class="sky-zoom-bar">
+              <button class="sky-zoom-btn" title="Zoom +" onclick="zoomSky(1.22)">+</button>
+              <button class="sky-zoom-btn" title="Zoom −" onclick="zoomSky(0.82)">−</button>
+              <button class="sky-zoom-btn" title="${tr('skyReset')}" onclick="resetSkyView()">⟲</button>
+            </div>
+          </div>
+          <div class="sky-tooltip" id="skyTooltip"></div>
+        </div>
+        <div class="sky-legend">
+          <span><i style="width:8px;height:8px;border-radius:50%;background:#eef3ff;display:inline-block"></i> ${tr('skyLegStar')}</span>
+          <span><i style="width:9px;height:9px;border-radius:50%;background:#ffd56a;display:inline-block"></i> ${tr('skyLegPlanet')}</span>
+          <span><i style="width:12px;height:6px;border:1px solid #9ab4ff;border-radius:50%;display:inline-block"></i> ${tr('skyLegGal')}</span>
+          <span><i style="width:9px;height:9px;border:1px dashed #69d5ff;border-radius:50%;display:inline-block"></i> ${tr('skyLegNeb')}</span>
+          <span style="margin-left:auto">${tr('skyHintDrag')}</span>
+        </div>
+      </div>
+
+      <div class="sky-sidebar">
+        <div class="sky-panel">
+          <div class="sky-search-wrap">
+            <input id="skySearch" type="text" placeholder="${tr('skySearch')}" oninput="handleSkySearch(this.value)" onfocus="handleSkySearch(this.value)" style="font-size:13px;padding:9px 11px">
+            <div class="sky-search-results" id="skySearchResults"></div>
+          </div>
+        </div>
+
+        <div class="sky-panel">
+          <h4>${tr('skyLayers')}</h4>
+          <div class="sky-toggles">
+            ${mkT('const', tr('lConst'))}
+            ${mkT('constN', tr('lConstN'))}
+            ${mkT('starN', tr('lStarN'))}
+            ${mkT('messier', tr('lMessier'))}
+            ${mkT('planets', tr('lPlanets'))}
+            ${mkT('grid', tr('lGrid'))}
+            ${mkT('ecliptic', tr('lEcliptic'))}
+            ${mkT('milky', tr('lMilky'))}
+            ${mkT('night', tr('lNight'))}
+          </div>
+        </div>
+
+        <div class="sky-panel sky-inspect" id="skyInspect">
+          <h4>${tr('skyInspect')}</h4>
+          <div class="muted" style="font-size:12.5px">${tr('skyInspectEmpty')}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sky-controls-bar">
+      <div class="field">
+        <label>${tr('skyLocation')}</label>
+        <select id="skyLocPreset" onchange="applyLocPreset(this.value)">
+          ${LOCATIONS.map((loc,i)=>`<option value="${i}" ${Math.abs(loc[1]-skyState.lat)<0.05?'selected':''}>${loc[0]}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>${tr('skyLat')}</label>
+        <input id="skyLat" type="number" step="0.1" min="-90" max="90" value="${skyState.lat}" oninput="skyState.lat=Number(this.value)||0;drawSky()">
+      </div>
+      <div class="field">
+        <label>${tr('skyLon')}</label>
+        <input id="skyLon" type="number" step="0.1" min="-180" max="180" value="${skyState.lon}" oninput="skyState.lon=Number(this.value)||0;drawSky()">
+      </div>
+      <div class="field">
+        <label>${tr('skyDateTime')}</label>
+        <input id="skyDT" type="datetime-local" value="${toDatetimeLocal(curMs)}" onchange="setSkyDateTime(this.value)">
+      </div>
+      <div class="sky-slider-row">
+        <button class="btn ghost" id="skyPlayBtn" onclick="toggleSkyPlay()">${skyPlaying?tr('disPause'):tr('disPlay')}</button>
+        <button class="btn ghost" onclick="setSkyNow()">${tr('skyNow')}</button>
+        <span style="font-size:12px;color:var(--muted)">${tr('skyTimeShift')}: <strong id="skyOffsetTxt" style="color:#edf5ff">${skyState.offsetHours>=0?'+':''}${skyState.offsetHours.toFixed(1)}h</strong></span>
+        <input type="range" id="skyTimeSlider" min="-12" max="12" step="0.1" value="${skyState.offsetHours}" oninput="skyState.offsetHours=Number(this.value);$('skyOffsetTxt').textContent=(skyState.offsetHours>=0?'+':'')+skyState.offsetHours.toFixed(1)+'h';drawSky()">
+      </div>
+    </div>`;
+
+  setupSkyInteractions();
+  drawSky();
+  if (skyState.selected) updateInspectPanel(skyState.selected);
+}
+
+function toggleSkyLayer(key, el) {
+  skyState.layers[key] = !skyState.layers[key];
+  el.classList.toggle('on', skyState.layers[key]);
+  if (key === 'night') $('skyWrap').classList.toggle('night-vision', skyState.layers.night);
+  drawSky();
+}
+function applyLocPreset(idx) {
+  const loc = LOCATIONS[idx];
+  skyState.lat = loc[1]; skyState.lon = loc[2];
+  $('skyLat').value = loc[1]; $('skyLon').value = loc[2];
+  drawSky();
+}
+function setSkyDateTime(val) {
+  if (!val) return;
+  skyState.baseTime = new Date(val).getTime();
+  skyState.offsetHours = 0;
+  $('skyTimeSlider').value = 0;
+  $('skyOffsetTxt').textContent = '+0.0h';
+  drawSky();
+}
+function setSkyNow() {
+  skyState.baseTime = Date.now();
+  skyState.offsetHours = 0;
+  $('skyDT').value = toDatetimeLocal(skyState.baseTime);
+  $('skyTimeSlider').value = 0;
+  $('skyOffsetTxt').textContent = '+0.0h';
+  drawSky();
+}
+function zoomSky(f) {
+  skyState.zoom = Math.max(0.85, Math.min(3.5, skyState.zoom * f));
+  drawSky();
+}
+function resetSkyView() { skyState.zoom = 1; skyState.rotDeg = 0; drawSky(); }
+function toggleSkyPlay() {
+  skyPlaying = !skyPlaying;
+  $('skyPlayBtn').textContent = skyPlaying ? tr('disPause') : tr('disPlay');
+  if (skyPlaying) { skyLastTick = 0; skyFrame = requestAnimationFrame(skyTick); }
+  else cancelAnimationFrame(skyFrame);
+}
+function skyTick(now) {
+  if (!skyPlaying || !$('skyCanvas')) { skyPlaying = false; return; }
+  if (skyLastTick) {
+    skyState.baseTime += Math.min(now - skyLastTick, 100) * 600; // 10 min per real sec
+    if ($('skyDT')) $('skyDT').value = toDatetimeLocal(skyState.baseTime + skyState.offsetHours * 3600000);
+  }
+  skyLastTick = now;
+  drawSky();
+  skyFrame = requestAnimationFrame(skyTick);
+}
+
+// Search stars, constellations, planets, Messier
+function handleSkySearch(q) {
+  const sr = $('skySearchResults');
+  if (!sr) return;
+  const term = q.trim().toLowerCase();
+  if (!term) { sr.classList.remove('open'); return; }
+  const hits = [];
+  STARS.forEach(s => {
+    const nm = currentLang==='pl' ? s[1] : s[2];
+    if (nm.toLowerCase().includes(term) || s[2].toLowerCase().includes(term)) hits.push({ label:nm, type:tr('skyTypeStar'), data:{kind:'star', obj:s} });
+  });
+  CONSTELLATIONS.forEach(c => {
+    const nm = currentLang==='pl' ? c[0] : c[1];
+    if (nm.toLowerCase().includes(term) || c[2].toLowerCase().includes(term)) hits.push({ label:nm, type:tr('skyTypeConst'), data:{kind:'const', obj:c} });
+  });
+  MESSIER.forEach(m => {
+    const nm = `${m[0]} ${currentLang==='pl'?m[1]:m[2]}`;
+    if (nm.toLowerCase().includes(term)) hits.push({ label:nm, type:m[0], data:{kind:'messier', obj:m} });
+  });
+  const ms = skyState.baseTime + skyState.offsetHours * 3600000;
+  getSolarSystemSky(ms).forEach(b => {
+    const nm = currentLang==='pl' ? b.namePL : b.nameEN;
+    if (nm.toLowerCase().includes(term)) hits.push({ label:nm, type:tr('skyType'+b.type.charAt(0).toUpperCase()+b.type.slice(1)), data:{kind:'body', obj:b} });
+  });
+  if (!hits.length) { sr.classList.remove('open'); return; }
+  sr.innerHTML = hits.slice(0, 12).map((h, i) => `<div class="sky-search-item" onclick='selectSearchHit(${JSON.stringify(h.data).replace(/'/g,"&#39;")})'><span>${h.label}</span><small>${h.type}</small></div>`).join('');
+  sr.classList.add('open');
+}
+function selectSearchHit(data) {
+  $('skySearchResults').classList.remove('open');
+  $('skySearch').value = '';
+  skyState.selected = data;
+  updateInspectPanel(data);
+  drawSky();
+}
+
+function updateInspectPanel(sel) {
+  const el = $('skyInspect');
+  if (!el || !sel) return;
+  const ms = skyState.baseTime + skyState.offsetHours * 3600000;
+  const lst = getLST(julianDate(ms), skyState.lon);
+  let title = '', sub = '', ra = 0, dec = 0, mag = '—', extra = '';
+
+  if (sel.kind === 'star') {
+    const s = sel.obj;
+    title = currentLang==='pl' ? s[1] : s[2];
+    sub = tr('skyTypeStar') + (s[1]!==s[2] ? ` · ${s[2]}` : '');
+    ra = s[3]*15; dec = s[4]; mag = s[5].toFixed(2);
+    extra = `<div class="insp-kv"><small>${tr('skySpec')}</small><strong>${s[6]}</strong></div>
+             <div class="insp-kv"><small>${tr('skyDist')}</small><strong>${fmt(s[7])} ly</strong></div>`;
+  } else if (sel.kind === 'messier') {
+    const m = sel.obj;
+    title = `${m[0]} — ${currentLang==='pl'?m[1]:m[2]}`;
+    sub = tr(m[5]==='galaxy'?'skyTypeGalaxy':m[5]==='nebula'?'skyTypeNebula':'skyTypeCluster');
+    ra = m[3]*15; dec = m[4]; mag = m[4].toFixed(1);
+    extra = `<div class="insp-kv"><small>${tr('skyDist')}</small><strong>${m[6]}</strong></div>`;
+  } else if (sel.kind === 'body') {
+    const b = sel.obj;
+    title = currentLang==='pl' ? b.namePL : b.nameEN;
+    sub = tr('skyType'+b.type.charAt(0).toUpperCase()+b.type.slice(1));
+    ra = b.ra; dec = b.dec; mag = b.mag.toFixed(1);
+    if (b.type === 'moon') extra = `<div class="insp-kv"><small>${tr('skyPhase')}</small><strong>${b.phase}%</strong></div>`;
+  } else if (sel.kind === 'const') {
+    const c = sel.obj;
+    title = currentLang==='pl' ? c[0] : c[1];
+    sub = `${tr('skyTypeConst')} · ${c[2]}`;
+    const starIds = [...new Set(c[3].flat())];
+    const s0 = STAR_MAP[starIds[0]];
+    ra = s0[3]*15; dec = s0[4];
+    const hor = eqToHor(ra, dec, skyState.lat, lst);
+    el.innerHTML = `<h4>${tr('skyInspect')}</h4>
+      <div class="insp-name">${title}</div><div class="insp-sub">${sub}</div>
+      <div class="insp-kv"><small>${tr('skyAlt')} / ${tr('skyAz')}</small><strong>${hor.alt.toFixed(1)}° / ${hor.az.toFixed(1)}°</strong></div>
+      <span class="vis-pill ${hor.alt>=0?'vis-up':'vis-down'}">${hor.alt>=0?tr('skyAbove'):tr('skyBelow')}</span>`;
+    return;
+  }
+  const hor = eqToHor(ra, dec, skyState.lat, lst);
+  el.innerHTML = `<h4>${tr('skyInspect')}</h4>
+    <div class="insp-name">${title}</div><div class="insp-sub">${sub}</div>
+    <div class="sky-inspect-grid">
+      <div class="insp-kv"><small>${tr('skyAlt')}</small><strong>${hor.alt.toFixed(1)}°</strong></div>
+      <div class="insp-kv"><small>${tr('skyAz')}</small><strong>${hor.az.toFixed(1)}°</strong></div>
+      <div class="insp-kv"><small>${tr('skyRA')}</small><strong>${(ra/15).toFixed(2)}h</strong></div>
+      <div class="insp-kv"><small>${tr('skyDec')}</small><strong>${dec>=0?'+':''}${dec.toFixed(1)}°</strong></div>
+      <div class="insp-kv"><small>${tr('skyMag')}</small><strong>${mag}</strong></div>
+      ${extra}
+    </div>
+    <span class="vis-pill ${hor.alt>=0?'vis-up':'vis-down'}">${hor.alt>=0?tr('skyAbove'):tr('skyBelow')}</span>`;
+}
+
+// Canvas Projection: Stereographic azimuthal dome (Zenith at center)
+function projectHor(altDeg, azDeg, cx, cy, R) {
+  if (altDeg < -5) return null;
+  const r = R * Math.tan((90 - Math.max(-2, altDeg)) * D2R / 2);
+  const theta = (azDeg + skyState.rotDeg) * D2R; // 0 = N (top), 90 = E (left on sky chart looking up)
+  return { x: cx - r * Math.sin(theta), y: cy - r * Math.cos(theta) };
+}
+
+function drawSky() {
+  const canvas = $('skyCanvas');
+  if (!canvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  const size = Math.max(300, Math.round(rect.width));
+  if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const cx = size / 2, cy = size / 2;
+  const baseR = size * 0.44;
+  const R = baseR * skyState.zoom;
+
+  const ms = skyState.baseTime + skyState.offsetHours * 3600000;
+  const jd = julianDate(ms);
+  const lst = getLST(jd, skyState.lon);
+
+  if ($('skyClock')) $('skyClock').textContent = new Date(ms).toLocaleTimeString(locale(), {hour:'2-digit', minute:'2-digit'});
+  if ($('skyLST')) $('skyLST').textContent = 'LST ' + (lst/15).toFixed(2) + 'h';
+
+  // Background deep night dome
+  ctx.clearRect(0, 0, size, size);
+  const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, size * 0.56);
+  bgGrad.addColorStop(0, '#09162e');
+  bgGrad.addColorStop(0.75, '#050c1b');
+  bgGrad.addColorStop(1, '#02050c');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, size, size);
+
+  // Clip to horizon circle
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, Math.min(R, size * 0.48), 0, Math.PI * 2);
+  ctx.clip();
+
+  // Milky Way glowing band
+  if (skyState.layers.milky) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 42; i++) {
+      const ra = (285 + i * 4.5) % 360;
+      const dec = 50 * Math.sin((ra - 290) * D2R) + 5;
+      const hor = eqToHor(ra, dec, skyState.lat, lst);
+      const p = projectHor(hor.alt, hor.az, cx, cy, R);
+      if (!p) continue;
+      const g = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 38 * skyState.zoom);
+      g.addColorStop(0, 'rgba(130, 175, 255, 0.065)');
+      g.addColorStop(1, 'rgba(130, 175, 255, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 38 * skyState.zoom, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Alt/Az Grid
+  if (skyState.layers.grid) {
+    ctx.strokeStyle = 'rgba(120, 170, 230, 0.13)';
+    ctx.lineWidth = 1;
+    [30, 60].forEach(alt => {
+      const r = R * Math.tan((90 - alt) * D2R / 2);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    });
+    for (let az = 0; az < 360; az += 45) {
+      const theta = (az + skyState.rotDeg) * D2R;
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.lineTo(cx - R * Math.sin(theta), cy - R * Math.cos(theta)); ctx.stroke();
+    }
+  }
+
+  // Ecliptic Line
+  if (skyState.layers.ecliptic) {
+    ctx.strokeStyle = 'rgba(255, 208, 100, 0.28)';
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    let started = false;
+    for (let l = 0; l <= 360; l += 4) {
+      const eq = eclToEq(l, 0);
+      const hor = eqToHor(eq.ra, eq.dec, skyState.lat, lst);
+      const p = projectHor(hor.alt, hor.az, cx, cy, R);
+      if (p) { if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y); }
+      else started = false;
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  skyProjected = [];
+
+  // Constellations Lines & Names
+  if (skyState.layers.const || skyState.layers.constN) {
+    CONSTELLATIONS.forEach(c => {
+      const isSel = skyState.selected && skyState.selected.kind === 'const' && skyState.selected.obj[2] === c[2];
+      let sumX = 0, sumY = 0, cnt = 0;
+      if (skyState.layers.const) {
+        ctx.strokeStyle = isSel ? 'rgba(105, 213, 255, 0.9)' : 'rgba(95, 160, 235, 0.34)';
+        ctx.lineWidth = isSel ? 1.9 : 1.1;
+        c[3].forEach(([aId, bId]) => {
+          const sa = STAR_MAP[aId], sb = STAR_MAP[bId];
+          if (!sa || !sb) return;
+          const ha = eqToHor(sa[3]*15, sa[4], skyState.lat, lst);
+          const hb = eqToHor(sb[3]*15, sb[4], skyState.lat, lst);
+          if (ha.alt < 0 && hb.alt < 0) return;
+          const pa = projectHor(ha.alt, ha.az, cx, cy, R);
+          const pb = projectHor(hb.alt, hb.az, cx, cy, R);
+          if (pa && pb) {
+            ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+          }
+        });
+      }
+      if (skyState.layers.constN) {
+        const ids = [...new Set(c[3].flat())];
+        ids.forEach(id => {
+          const s = STAR_MAP[id]; if (!s) return;
+          const h = eqToHor(s[3]*15, s[4], skyState.lat, lst);
+          if (h.alt > 2) {
+            const p = projectHor(h.alt, h.az, cx, cy, R);
+            if (p) { sumX += p.x; sumY += p.y; cnt++; }
+          }
+        });
+        if (cnt > 0) {
+          const lx = sumX / cnt, ly = sumY / cnt;
+          ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+          ctx.fillStyle = isSel ? '#69d5ff' : 'rgba(130, 185, 255, 0.62)';
+          ctx.textAlign = 'center';
+          ctx.fillText((currentLang==='pl'?c[0]:c[1]).toUpperCase(), lx, ly - 8);
+          skyProjected.push({ x:lx, y:ly-8, r:18, data:{kind:'const', obj:c}, label:currentLang==='pl'?c[0]:c[1], sub:tr('skyTypeConst') });
+        }
+      }
+    });
+  }
+
+  // Deep Sky Objects (Messier)
+  if (skyState.layers.messier) {
+    MESSIER.forEach(m => {
+      const hor = eqToHor(m[3]*15, m[4], skyState.lat, lst);
+      if (hor.alt < 0) return;
+      const p = projectHor(hor.alt, hor.az, cx, cy, R);
+      if (!p) return;
+      const isSel = skyState.selected && skyState.selected.kind === 'messier' && skyState.selected.obj[0] === m[0];
+      ctx.save();
+      ctx.strokeStyle = isSel ? '#69d5ff' : (m[5]==='galaxy' ? 'rgba(160,185,255,0.8)' : 'rgba(105,213,255,0.8)');
+      ctx.lineWidth = isSel ? 1.8 : 1.1;
+      if (m[5] === 'galaxy') {
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, 7, 3.8, 0.4, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath(); ctx.arc(p.x, p.y, 5.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.font = '600 9.5px Inter, system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(165, 215, 255, 0.78)';
+      ctx.textAlign = 'left';
+      ctx.fillText(m[0], p.x + 8, p.y + 3);
+      ctx.restore();
+      skyProjected.push({ x:p.x, y:p.y, r:11, data:{kind:'messier', obj:m}, label:`${m[0]} ${currentLang==='pl'?m[1]:m[2]}`, sub:m[6] });
+    });
+  }
+
+  // Stars
+  STARS.forEach(s => {
+    const hor = eqToHor(s[3]*15, s[4], skyState.lat, lst);
+    if (hor.alt < 0) return;
+    const p = projectHor(hor.alt, hor.az, cx, cy, R);
+    if (!p) return;
+    const mag = s[5];
+    const radius = Math.max(1.3, 4.6 - mag * 0.85) * Math.min(1.25, Math.sqrt(skyState.zoom));
+    const col = specColor(s[6]);
+    const isSel = skyState.selected && skyState.selected.kind === 'star' && skyState.selected.obj[0] === s[0];
+
+    // Subtle glow for bright stars
+    if (mag < 2.2) {
+      const g = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, radius * 3.2);
+      g.addColorStop(0, col);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x, p.y, radius * 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(p.x, p.y, radius, 0, Math.PI * 2); ctx.fill();
+
+    if (isSel) {
+      ctx.strokeStyle = '#69d5ff'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(p.x, p.y, radius + 6, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (skyState.layers.starN && (mag <= 2.3 || isSel || skyState.zoom > 1.6)) {
+      ctx.font = `${mag<1?'700':'500'} ${mag<1?'11.5':'10'}px Inter, system-ui, sans-serif`;
+      ctx.fillStyle = isSel ? '#69d5ff' : 'rgba(235, 244, 255, 0.85)';
+      ctx.textAlign = 'left';
+      ctx.fillText(currentLang==='pl'?s[1]:s[2], p.x + radius + 4, p.y + 3);
+    }
+    skyProjected.push({ x:p.x, y:p.y, r:Math.max(9, radius+6), data:{kind:'star', obj:s}, label:currentLang==='pl'?s[1]:s[2], sub:`mag ${mag.toFixed(2)} · Alt ${hor.alt.toFixed(0)}°` });
+  });
+
+  // Solar System Bodies (Sun, Moon, Planets)
+  if (skyState.layers.planets) {
+    getSolarSystemSky(ms).forEach(b => {
+      const hor = eqToHor(b.ra, b.dec, skyState.lat, lst);
+      if (hor.alt < 0) return;
+      const p = projectHor(hor.alt, hor.az, cx, cy, R);
+      if (!p) return;
+      const isSel = skyState.selected && skyState.selected.kind === 'body' && skyState.selected.obj.id === b.id;
+      const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, b.r * 2.8);
+      g.addColorStop(0, b.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x, p.y, b.r * 2.8, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = b.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, b.r, 0, Math.PI * 2); ctx.fill();
+
+      if (isSel) {
+        ctx.strokeStyle = '#ffd56a'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(p.x, p.y, b.r + 6, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.font = '700 11px Inter, system-ui, sans-serif';
+      ctx.fillStyle = '#ffe59c';
+      ctx.textAlign = 'left';
+      ctx.fillText((currentLang==='pl'?b.namePL:b.nameEN) + (b.type==='moon'?` (${b.phase}%)`:''), p.x + b.r + 5, p.y + 4);
+      skyProjected.push({ x:p.x, y:p.y, r:b.r+8, data:{kind:'body', obj:b}, label:currentLang==='pl'?b.namePL:b.nameEN, sub:b.type==='moon'?`${tr('skyPhase')}: ${b.phase}%`:`Alt ${hor.alt.toFixed(0)}°` });
+    });
+  }
+
+  ctx.restore(); // end horizon clip
+
+  // Horizon Ring & Cardinal Directions
+  const ringR = Math.min(R, size * 0.48);
+  ctx.strokeStyle = 'rgba(105, 213, 255, 0.48)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2); ctx.stroke();
+
+  const cardinals = [['N',0],['NE',45],['E',90],['SE',135],['S',180],['SW',225],['W',270],['NW',315]];
+  ctx.font = '800 12px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  cardinals.forEach(([lbl, az]) => {
+    const theta = (az + skyState.rotDeg) * D2R;
+    const x = cx - (ringR + 15) * Math.sin(theta);
+    const y = cy - (ringR + 15) * Math.cos(theta);
+    ctx.fillStyle = lbl.length === 1 ? '#69d5ff' : 'rgba(165, 195, 235, 0.65)';
+    if (x > 8 && x < size - 8 && y > 8 && y < size - 8) ctx.fillText(lbl, x, y);
+  });
+}
+
+function setupSkyInteractions() {
+  const canvas = $('skyCanvas'), tip = $('skyTooltip');
+  if (!canvas) return;
+  let dragging = false, lastX = 0;
+
+  const getHit = (mx, my) => {
+    let best = null, bestD = 999;
+    for (let i = skyProjected.length - 1; i >= 0; i--) {
+      const it = skyProjected[i];
+      const d = Math.hypot(mx - it.x, my - it.y);
+      if (d <= it.r && d < bestD) { best = it; bestD = d; }
+    }
+    return best;
+  };
+
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; lastX = e.clientX;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    if (dragging) {
+      skyState.rotDeg += (e.clientX - lastX) * 0.35;
+      lastX = e.clientX;
+      drawSky();
+      tip.style.display = 'none';
+      return;
+    }
+    const hit = getHit(mx, my);
+    if (hit) {
+      tip.style.display = 'block';
+      tip.style.left = Math.min(rect.width - 170, mx + 14) + 'px';
+      tip.style.top = Math.max(10, my - 10) + 'px';
+      tip.innerHTML = `<strong>${hit.label}</strong><small>${hit.sub}</small>`;
+      canvas.style.cursor = 'pointer';
+    } else {
+      tip.style.display = 'none';
+      canvas.style.cursor = 'grab';
+    }
+  });
+  canvas.addEventListener('pointerup', e => {
+    if (dragging) {
+      const rect = canvas.getBoundingClientRect();
+      const hit = getHit(e.clientX - rect.left, e.clientY - rect.top);
+      if (hit && Math.abs(e.clientX - lastX) < 4) {
+        skyState.selected = hit.data;
+        updateInspectPanel(hit.data);
+        drawSky();
+      }
+    }
+    dragging = false;
+  });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoomSky(e.deltaY < 0 ? 1.12 : 0.89);
+  }, { passive: false });
+}
+
+window.addEventListener('resize', () => {
+  if (currentTool === 'sky') drawSky();
+});
+
+// Init
+updateChromeText();
+renderHome();
+</script>
+</body>
+</html>
